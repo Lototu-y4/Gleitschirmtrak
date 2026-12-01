@@ -97,21 +97,85 @@
   .tabbar button.on { color: var(--accent-text); background: var(--accent); }
   .tabbar button.menu { flex: 0.8; color: var(--text); }
   #ftabs button { font-size: 15px; letter-spacing: -0.02em; }
-  #tabs { height: calc(46px + env(safe-area-inset-bottom)); }
-  #tabs button { display: flex; align-items: center; justify-content: center; }
-  #tabs svg { width: 26px; height: 26px; }
+  /* Hauptreiter: schwebende Glaskapsel mit Beschriftung */
+  #tabs { height: auto; background: transparent; border-top: 0; padding: 4px 24px max(12px, env(safe-area-inset-bottom)); }
+  #tabs .tbpill { flex: 1; display: flex; height: 64px; padding: 5px; border-radius: 999px; }
+  #tabs button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 999px;
+    color: var(--text); font-size: 11px; font-weight: 650; letter-spacing: 0; }
+  #tabs button.on { background: var(--glass-sel); color: var(--glass-acc); }
+  #tabs button:focus-visible { outline: 3px solid var(--glass-acc); outline-offset: -3px; }
+  #tabs svg { width: 25px; height: 25px; flex: none; }
   #ftabs { display: none; }
   body.flying #tabs { display: none; }
   body.flying #ftabs { display: flex; }
 
+  /* ---------- Glas (Liquid Glass) für Start, Einstellungen und Reiterleiste ----------
+     Tönung + Unschärfe + Lichtkante oben. Die Tönung ist kräftig, damit Schrift auch über dem unruhigen Foto lesbar bleibt. */
+  :root, :root[data-theme="dark"] {
+    --glass: rgba(20, 24, 32, .56); --glass-line: rgba(255, 255, 255, .16); --glass-hi: rgba(255, 255, 255, .22);
+    --glass-sel: rgba(255, 255, 255, .16); --glass-acc: #6aa9ff; --glass-go: rgba(40, 200, 100, .84); --glass-go-text: #03140a;
+    --glass-bad: rgba(120, 20, 20, .62); --glass-veil: rgba(0, 0, 0, .38); --glass-scrim: rgba(0, 0, 0, .42); --glass-sub: rgba(0, 0, 0, .55);
+    --sw-off: rgba(255, 255, 255, .22); --sw-on: #30d158;
+  }
+  :root[data-theme="light"] {
+    --glass: rgba(255, 255, 255, .62); --glass-line: rgba(255, 255, 255, .7); --glass-hi: rgba(255, 255, 255, .8);
+    --glass-sel: rgba(10, 102, 255, .14); --glass-acc: #0a66ff; --glass-go: rgba(22, 150, 70, .88); --glass-go-text: #fff;
+    --glass-bad: rgba(255, 225, 225, .78); --glass-veil: rgba(236, 241, 248, .42); --glass-scrim: rgba(0, 0, 0, .24); --glass-sub: rgba(236, 241, 248, .72);
+    --sw-off: rgba(8, 16, 31, .2); --sw-on: #1f9d4d;
+  }
+  .glass, #page-start button, #page-einst .sgroup, #tabs .tbpill, body.pg-photo #sbar .sbpill {
+    background: var(--glass); -webkit-backdrop-filter: blur(22px) saturate(170%); backdrop-filter: blur(22px) saturate(170%);
+    border: 1px solid var(--glass-line); box-shadow: inset 0 1px 0 var(--glass-hi), 0 10px 30px rgba(0, 0, 0, .18);
+  }
+
+  /* Foto hinter Start (scharf) und Einstellungen (unscharf), reicht unter Statusleiste und Reiter */
+  body::before, body::after { content: ""; position: fixed; inset: 0; z-index: -1; display: none; pointer-events: none; }
+  body::before { background: #2b4a86 url("startbild.webp") center / cover no-repeat; }
+  body.pg-photo::before, body.pg-photo::after { display: block; }
+  body.pg-start::after { background: linear-gradient(to top, var(--glass-scrim), transparent 50%); }
+  body.pg-einst::before { filter: blur(26px) saturate(1.25); transform: scale(1.2); }
+  body.pg-einst::after { background: var(--glass-veil); }
+
+  /* Statusleiste als Glaskapsel über dem Foto; auf den anderen Seiten wie bisher als Leiste */
+  #sbar .sbpill { display: contents; }
+  body.pg-photo #sbar { background: transparent; padding-left: 14px; padding-right: 14px; height: calc(var(--sbar-h) + 10px + env(safe-area-inset-top)); }
+  body.pg-photo #sbar .sbpill { display: flex; align-items: center; gap: 10px; min-width: 0; max-width: 100%; height: 36px; padding: 0 15px;
+    border-radius: 999px; font-size: 15px; font-weight: 650; }
+  body.pg-photo #sbar .grow { flex: 0 1 auto; }
+  body.pg-photo #sbar .dot { width: 10px; height: 10px; }
+  body.pg-photo #sbar.st-stale .sbpill { background: color-mix(in srgb, var(--warn-bg) 80%, transparent); }
+  body.pg-photo #errbar { top: calc(var(--sbar-h) + 14px + env(safe-area-inset-top)); }
+
   /* ---------- Startseite ---------- */
-  button.go { margin-top: 12px; }
-  /* Hintergrundfoto (Aletschgletscher) und runde Knöpfe auf der Startseite */
-  #page-start { background: var(--bg) url("startbild.webp") center / cover no-repeat; }
   #page-start.active { display: flex; flex-direction: column; }
-  #page-start > :first-child { margin-top: auto; }   /* Knöpfe unten, Foto oben frei */
-  #page-start button { border-radius: 999px; }
-  #page-start #btnConnect, #page-start #btnDisconnect { min-height: 48px; padding: 10px 14px; font-size: 1.05rem; }
+  #page-start { padding: 8px 14px 14px; }
+  #page-start .startctl { margin-top: auto; display: grid; gap: 10px; }   /* Knöpfe unten, Foto oben frei */
+  #recInterrupted:empty { display: none; }
+  #recInterrupted .notice { margin: 0 !important; }
+  #recInterrupted .notice button { margin-top: 8px; min-height: 48px; border-radius: 999px; }
+  #page-start .row { gap: 10px; }
+  #page-start button { margin: 0; min-height: 0; height: 54px; padding: 0 14px; border-radius: 999px; color: var(--text);
+    display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 17px; font-weight: 650; }
+  #page-start button:disabled { opacity: 1; color: color-mix(in srgb, var(--text) 42%, transparent); }
+  #page-start button::before { content: ""; flex: none; width: 20px; height: 20px; background: currentColor; display: none;
+    -webkit-mask: var(--ic) center / contain no-repeat; mask: var(--ic) center / contain no-repeat; }
+  #btnConnect::before { display: block !important; --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 7l10 10-5 4V3l5 4L7 17'/%3E%3C/svg%3E"); }
+  #page-start #btnFlight, #page-start #btnEndFlight { height: 64px; font-size: 19px; font-weight: 750; }
+  #page-start #btnFlight::before { display: block; width: 18px; height: 18px; --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 4.5v15l12.5-7.5z' fill='%23000'/%3E%3C/svg%3E"); }
+  #page-start #btnFlight.go { background: var(--glass-go); color: var(--glass-go-text); border-color: rgba(255, 255, 255, .35); }
+  #page-start #btnEndFlight { background: var(--glass-bad); color: var(--danger-text); }
+  /* Starterkennung als Schalter (aus Entwurf G2) */
+  #page-start #btnArm { justify-content: flex-start; height: 60px; padding: 0 8px 0 18px; gap: 12px; }
+  #page-start #btnArm::before { display: block; width: 22px; height: 22px; --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='8'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3'/%3E%3C/svg%3E"); }
+  #btnArm .armtxt { flex: 1; min-width: 0; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #btnArm .armsub { display: block; font-size: 13px; font-weight: 550; opacity: .75; }
+  #btnArm .sw { flex: none; width: 56px; height: 34px; border-radius: 999px; background: var(--sw-off); position: relative; margin-right: 4px; transition: background .2s; }
+  #btnArm .sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 28px; height: 28px; border-radius: 50%; background: #fff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .3); transition: transform .2s; }
+  #btnArm[aria-checked="true"] .sw { background: var(--sw-on); }
+  #btnArm[aria-checked="true"] .sw::after { transform: translateX(22px); }
+  @media (prefers-reduced-motion: reduce) { #btnArm .sw, #btnArm .sw::after { transition: none; } }
+  #page-start button:focus-visible { outline: 3px solid var(--glass-acc); outline-offset: 2px; }
 
   /* ---------- Instrument-Kästen ---------- */
   .igrid { display: grid; gap: 4px; height: 100%; }
@@ -301,6 +365,16 @@
   .sval:empty { display: none; }
   button.srow:focus-visible, button.sback:focus-visible { outline: 3px solid var(--info); outline-offset: -3px; }
   .sbody > .sgroup + button { margin-top: 0; }
+  /* Einstellungen im Glasstil: Gruppen als Glas auf dem unscharfen Foto; Unterseiten mit Milchglas, damit beim Hereinschieben
+     die Liste darunter nicht durchscheint */
+  #page-einst .sview { background: transparent; }
+  #page-einst .sview:not(#sv-root) { background: color-mix(in srgb, var(--bg) 58%, transparent);
+    -webkit-backdrop-filter: blur(24px) saturate(150%); backdrop-filter: blur(24px) saturate(150%); }
+  #page-einst .sgroup { border-radius: 22px; margin-bottom: 12px; }
+  #page-einst .sgroup button.srow { min-height: 50px; }
+  #page-einst .sgroup button.srow + button.srow::before { border-top-color: color-mix(in srgb, var(--text) 12%, transparent); }
+  #page-einst .snavbar { background: color-mix(in srgb, var(--bg) 55%, transparent); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+    border-bottom-color: color-mix(in srgb, var(--text) 10%, transparent); }
   #page-debug { padding-top: 0; }
   .snavbar.dbgnav { margin: 0 -10px 4px; }
 
@@ -386,26 +460,28 @@
 </head>
 <body>
 
-<header id="sbar" class="st-bad">
+<header id="sbar" class="st-bad"><div class="sbpill">
   <span class="dot"></span>
   <span id="sbText" class="grow">nicht verbunden</span>
   <span id="sbAge"></span>
   <span id="sbRate"></span>
   <span id="sbRec"></span>
-</header>
+</div></header>
 <div id="errbar" role="alert"><span id="errText"></span><button id="errClose" aria-label="Fehlermeldung schliessen">✕</button></div>
 
 <main>
   <!-- ================= START ================= -->
   <section class="page scroll" id="page-start">
-    <div class="row">
-      <button id="btnConnect" class="big">Verbinden</button>
-      <button id="btnDisconnect" class="secondary big" disabled>Trennen</button>
+    <div class="startctl">
+      <div id="recInterrupted"></div>
+      <div class="row">
+        <button id="btnConnect" class="big">Verbinden</button>
+        <button id="btnDisconnect" class="secondary big" disabled>Trennen</button>
+      </div>
+      <button id="btnFlight" class="big go">Flug starten</button>
+      <button id="btnEndFlight" class="big danger" style="display:none">Flug beenden</button>
+      <button id="btnArm" type="button" role="switch" aria-checked="false"><span class="armtxt">Starterkennung<span class="armsub" id="armSub">aus</span></span><span class="sw" aria-hidden="true"></span></button>
     </div>
-    <div id="recInterrupted" style="margin-top:12px"></div>
-    <button id="btnFlight" class="big go">Flug starten</button>
-    <button id="btnEndFlight" class="big danger" style="display:none">Flug beenden</button>
-    <button id="btnArm" class="big secondary">Starterkennung einschalten</button>
   </section>
 
   <!-- ================= EINSTELLUNGEN =================
@@ -640,10 +716,11 @@
   </section>
 </main>
 
-<nav id="tabs" class="tabbar">
-  <button data-tab="start" aria-label="Start" title="Start"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11L12 4l8.5 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5.5h4V20"/></svg></button>
-  <button data-tab="logbuch" aria-label="Logbuch" title="Logbuch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/><path d="M9 7.5h6M9 11h4"/></svg></button>
-  <button data-tab="einst" aria-label="Einstellungen" title="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+<nav id="tabs" class="tabbar"><div class="tbpill">
+  <button data-tab="start" aria-label="Start" title="Start"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11L12 4l8.5 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>Start</span></button>
+  <button data-tab="logbuch" aria-label="Logbuch" title="Logbuch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/><path d="M9 7.5h6M9 11h4"/></svg><span>Logbuch</span></button>
+  <button data-tab="einst" aria-label="Einstellungen" title="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Einstellungen</span></button>
+</div>
 </nav>
 <nav id="ftabs" class="tabbar">
   <button data-fp="0">Gleiten</button>
@@ -1452,7 +1529,7 @@ function handleLine(line, key) {
 /* =====================================================================
    FLUG-ANZEIGE
    ===================================================================== */
-const APP_VERSION = "2026-11-25.3";
+const APP_VERSION = "2026-12-01.1";
 const STALE_MS = 2000;          // ohne neue Daten länger als das → „keine Daten“
 const HOLD_MS = 2000;           // ein Messwert gilt höchstens so lange (Lücken zählen nicht)
 const MIN_COVERAGE = 0.9;       // Fenster gilt als gefüllt ab 90 % Abdeckung
@@ -2191,6 +2268,10 @@ function showTab(t) {
   }
   for (const id of TABS) $("page-" + id).classList.toggle("active", id === t);
   document.body.classList.toggle("flying", t === "fly");
+  // Foto hinter Start (scharf) und Einstellungen (unscharf), Glasstil für Statusleiste
+  document.body.classList.toggle("pg-start", t === "start");
+  document.body.classList.toggle("pg-einst", t === "einst");
+  document.body.classList.toggle("pg-photo", t === "start" || t === "einst");
   document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === (t === "debug" ? "einst" : t)));
   if (t === "fly") requestAnimationFrame(() => { const sw = $("swiper"); sw.scrollLeft = flyIndex * sw.clientWidth; markFlyTab(); refitAll(); });
   if (t === "debug") { refreshSessions(); rawEl.scrollTop = rawEl.scrollHeight; }
@@ -2315,7 +2396,9 @@ function renderStart(now) {
   if ($("btnFlight").className !== fc) $("btnFlight").className = fc;
   $("btnEndFlight").style.display = rec.active ? "" : "none";
   $("btnArm").style.display = SL_OK ? "" : "none";
-  setText("btnArm", startErkennung ? "Starterkennung ausschalten" : "Starterkennung einschalten");
+  const arm = $("btnArm"), an = String(!!startErkennung);
+  if (arm.getAttribute("aria-checked") !== an) arm.setAttribute("aria-checked", an);
+  setText("armSub", !startErkennung ? "aus" : rec.active ? "ein" : "ein · wartet auf Start");
 }
 function kwDebugKreis() {
   if (!KW_OK) return "nicht geladen";

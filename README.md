@@ -10,7 +10,8 @@ Online: <https://lototu-y4.github.io/Gleitschirmtrak/>
 - **Start:**
   - Mit dem Vario verbinden und den Verbindungsstatus auf einen Blick sehen.
   - „Flug starten“ öffnet die Fluganzeige und startet sofort die Aufzeichnung.
-  - „Starterkennung einschalten“ öffnet die Fluganzeige, die Aufzeichnung beginnt aber erst mit dem erkannten Start (siehe „Start- und Landeerkennung“). Solange die App wartet, stehen hier „Zur Fluganzeige“, „Jetzt starten“ und „Starterkennung ausschalten“.
+  - Der Schalter „Starterkennung“ lässt die App auf den Start warten, die Aufzeichnung beginnt erst mit dem erkannten Start (siehe „Start- und Landeerkennung“). Solange die App wartet, steht unter dem Schalter „ein · wartet auf Start“ und statt „Flug starten“ „Jetzt starten“.
+  - Aussehen: Glasknöpfe über dem Foto, die Statusleiste als Glaskapsel oben, die Reiter unten als schwebende Glaskapsel mit Beschriftung. In den Einstellungen liegt das Foto unscharf hinter den Gruppen.
   - Während des Flugs stehen hier „Zur Fluganzeige“ und „Flug beenden“.
   - Ein unterbrochener Flug (z. B. nach einem Neuladen) wird hier zum Fortsetzen angeboten.
 - **Fluganzeige:**
