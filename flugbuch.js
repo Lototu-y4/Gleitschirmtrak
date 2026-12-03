@@ -308,7 +308,8 @@
        IGC/…igc          jeder Flug als IGC-Datei. Importierte Flüge: die Originaldatei (daraus wird wiederhergestellt).
                          Aufgezeichnete: aus den GPS-Fixes erzeugt, nur zum Weitergeben (z. B. an XContest).
        daten/<sid>.json  aufgezeichnete Flüge: {session, fixes} wie gespeichert, ohne die NMEA-Rohzeilen.
-                         Daraus wird die Aufzeichnung wiederhergestellt, damit die Werte genau gleich bleiben. */
+                         Daraus wird die Aufzeichnung wiederhergestellt, damit die Werte genau gleich bleiben.
+       einstellungen.json  Einstellungen und Wegpunkte (siehe unten) */
   const SICHERUNG_FORMAT = "flugapp-logbuch", SICHERUNG_VERSION = 1;
   // Dateiname ohne Endung für die IGC-Kopie: "2026-07-14 1032 Amisbühl", eindeutig innerhalb von vergeben (Set)
   function sicherungsName(flug, vergeben) {
@@ -351,7 +352,46 @@
     return d;
   }
 
+  /* Einstellungen in derselben ZIP-Datei: einstellungen.json {format, version, erstellt, app, werte: {Schlüssel: Text}}.
+     Die Werte sind die Texte aus dem Browser-Speicher; beim Start prüft die App sie wie sonst auch. Sicherungen ohne diese
+     Datei bleiben gültig, ältere App-Versionen übersehen sie (darum bleibt SICHERUNG_VERSION unverändert). */
+  const EINSTELLUNGEN_DATEI = "einstellungen.json", EINSTELLUNGEN_FORMAT = "flugapp-einstellungen", EINSTELLUNGEN_VERSION = 1;
+  const EINSTELLUNGEN_SCHLUESSEL = [
+    "flugapp.settings.v1",       // Anzeige, Berechnung, Darstellung, Pilot, Gleitschirm
+    "flugapp.wind.v1",           // Wind und Kreiserkennung
+    "flugapp.startlandung.v1",   // Start- und Landeerkennung
+    "flugapp.karte.v1",          // Karte, Wegpunkte, Ziel
+    "flugapp.starterkennung",    // "1" = eingeschaltet
+    "bletest.uuids",             // Service-UUIDs
+  ];
+  function einstellungWertOk(k, v) {
+    if (typeof v !== "string" || v.length > 200000) return false;
+    if (k === "bletest.uuids") return true;
+    if (k === "flugapp.starterkennung") return v === "0" || v === "1";
+    try { const o = JSON.parse(v); return !!o && typeof o === "object" && !Array.isArray(o); } catch (e) { return false; }
+  }
+  // lesen(Schlüssel) → Text oder null (nie gespeichert)
+  function einstellungenVerzeichnis(lesen, app, jetztMs) {
+    const werte = {};
+    for (const k of EINSTELLUNGEN_SCHLUESSEL) { const v = lesen(k); if (einstellungWertOk(k, v)) werte[k] = v; }
+    return { format: EINSTELLUNGEN_FORMAT, version: EINSTELLUNGEN_VERSION, erstellt: new Date(jetztMs).toISOString(), app: String(app || ""), werte };
+  }
+  // → {werte, fehler: [Schlüssel]}; unbekannte Schlüssel werden nie übernommen; wirft bei fremder oder neuerer Datei
+  function einstellungenLesen(text) {
+    let m;
+    try { m = JSON.parse(text); } catch (e) { throw new Error("einstellungen.json ist nicht lesbar"); }
+    if (!m || m.format !== EINSTELLUNGEN_FORMAT || !m.werte || typeof m.werte !== "object") throw new Error("keine Einstellungen dieser App");
+    if (!(m.version >= 1 && m.version <= EINSTELLUNGEN_VERSION)) throw new Error("Einstellungen von einer neueren App-Version – zuerst die App aktualisieren");
+    const werte = {}, fehler = [];
+    for (const k of EINSTELLUNGEN_SCHLUESSEL) {
+      if (!Object.prototype.hasOwnProperty.call(m.werte, k)) continue;
+      if (einstellungWertOk(k, m.werte[k])) werte[k] = m.werte[k]; else fehler.push(k);
+    }
+    return { werte, fehler };
+  }
+
   return { ANALYSE_VERSION, THERMIK_MIN_M, punkteAusApp, punkteAusIgc, analysiere, standardName, saisonVon, istDuplikat,
            statistik, glaetten, kumuliert, distanz, indexAb,
-           SICHERUNG_FORMAT, sicherungsName, sicherungVerzeichnis, sicherungLesen, aufzeichnungLesen };
+           SICHERUNG_FORMAT, sicherungsName, sicherungVerzeichnis, sicherungLesen, aufzeichnungLesen,
+           EINSTELLUNGEN_DATEI, EINSTELLUNGEN_SCHLUESSEL, einstellungenVerzeichnis, einstellungenLesen };
 });

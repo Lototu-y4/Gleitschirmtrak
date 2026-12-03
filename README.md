@@ -30,7 +30,7 @@ Online: <https://lototu-y4.github.io/Gleitschirmtrak/>
   - Karte und Ziel: Wegpunkte, Ausrichtung, Spur
   - Berechnung, Wind und Kreiserkennung, Start und Landung (je mit eigenem „Standard wiederherstellen“)
   - Gelände und Karten offline speichern
-  - App: Offline-Cache, Version, neueste Version laden
+  - App: Version, Offline-Cache und Cache-Version, Hinweis zum Speicher, Weg zur Sicherung, neueste Version laden
 - **Debug:**
   - Ausführlicher Verbindungsstatus, Datenquellen und Rohdaten
   - Gespeicherte Aufzeichnungen mit Export als .txt und .igc, Hinweis „im Logbuch“, sonst Knopf „Ins Logbuch“
@@ -42,6 +42,10 @@ Online: <https://lototu-y4.github.io/Gleitschirmtrak/>
 |---|---|
 | `index.html` | die ganze App (HTML, CSS, JavaScript), ohne Frameworks |
 | `sw.js` | Service Worker: Offline-Cache, „Netz zuerst, Cache als Rückfall“ |
+| `manifest.webmanifest`, `icons/` | Angaben und Icons für den Home-Bildschirm (eigener Entwurf, SVG und PNG) |
+| `werkzeuge/icons.py` | erzeugt die PNG-Icons aus den SVG (braucht Chrome oder Edge und Pillow) |
+| `werkzeuge/unterpfad-server.js` | Testserver, der die App nur unter `/Gleitschirmtrak/` ausliefert |
+| `tests/pwa.test.js` | Tests für Manifest, Icons, relative Pfade, Cache-Liste, Service Worker, Sicherung der Einstellungen |
 | `manifest.webmanifest` | Web-App-Manifest |
 | `kreisen.js` | Kreiserkennung (Zustandsmaschine, ohne Abhängigkeiten, auch in Node lauffähig) |
 | `wind.js` | Windschätzung aus Kreisen, Güte, Gültigkeit, Pfeilwinkel (ohne Abhängigkeiten) |
@@ -245,6 +249,8 @@ Die App speichert das Logbuch nur im Browser. Gesichert wird von Hand, in eine D
   - `logbuch.json`: alle Flüge, wie sie gespeichert sind (Name, Quelle, berechnete Werte, bekannter Start).
   - `IGC/2026-07-14 1032 Amisbühl.igc`: jeder Flug als IGC-Datei, z. B. für XContest. Bei importierten Flügen ist es die Originaldatei.
   - `daten/<id>.json`: bei aufgezeichneten Flügen die GPS-Fixes, wie sie gespeichert sind, ohne die NMEA-Rohzeilen.
+  - `einstellungen.json`: Einstellungen (auch Pilot und Gleitschirm), Wind, Start und Landung, Karte mit Wegpunkten und Ziel, Starterkennung, Service-UUIDs. Offline-Gelände und -Karten sind nicht dabei. Ohne Flüge heisst der Knopf „Einstellungen sichern“.
+- **Einstellungen zurückladen:** Nach den Flügen fragt die App, ob sie die jetzigen Einstellungen ersetzen soll, und lädt dann neu. Während einer Aufzeichnung nie.
 - **„Sicherung laden“** (oder „+ IGC“ mit der ZIP-Datei) ergänzt das Logbuch. Vorhandene Flüge bleiben unverändert, gleiche Flüge werden übersprungen. Vorher fragt die App, wie viele Flüge sie übernimmt.
   - Importierte Flüge kommen mit ihrer Originaldatei zurück, aufgezeichnete mit ihren Fixes. Name, Werte und bekannter Start sind danach genau gleich, es wird nichts neu gerechnet.
   - Die Aufzeichnung unter Debug hat danach keine Rohzeilen mehr: Der Export als .txt ist leer, .igc geht.
@@ -419,6 +425,16 @@ Der Gelände-Test vergleicht mit Werten aus `agl-terrain/scripts/agl/terrain.py`
   - Sendet das GPS den Geoid-Abstand, wird die Höhe über dem Ellipsoid berechnet (`HFALGALTGPS:ELL`).
   - Sonst wird die Höhe über Meer verwendet (`GEO`).
 - Die Datei ist **nicht signiert und nicht für Wettbewerbe** gedacht. Sie hat keinen G-Record und ist mit `HFFRSSECURITYSUSPECT` und einem L-Record gekennzeichnet.
+
+## Auf den Home-Bildschirm
+
+- Alle Pfade sind relativ, die Seite läuft unter `/Gleitschirmtrak/`.
+- **Auf dem iPhone nicht ausprobiert.** Offen ist vor allem, ob eine App vom Home-Bildschirm Web Bluetooth hat. Eine mit Safari angelegte läuft in der Web-Ansicht von iOS, dort gibt es keines; die Startseite weist dann auf Bluefy hin. Zum Fliegen deshalb erst prüfen, ob sich in der installierten Version verbinden lässt.
+- **Eigener Speicher:** Die installierte Version kann Flugbuch und Einstellungen getrennt vom Browser speichern. Vorher unter *Logbuch → Sicherung* sichern und in der neuen Version laden.
+- **Speicherorte:** `localStorage` (Einstellungen, Wegpunkte), IndexedDB `flugapp` (Aufzeichnungen, Logbuch), `flugapp-terrain` und `flugapp-karte` (Offline-Gelände und -Karten), Cache Storage `flugapp-v…` (die App selbst).
+- **Hochformat:** steht im Manifest; *Einstellungen → Darstellung → Hochformat festhalten* wirkt nur, wo der Browser `screen.orientation.lock` kennt. iOS beachtet beides nicht.
+- **Nach Änderungen:** in `sw.js` die Cache-Version und in `index.html` `APP_VERSION` erhöhen; neue Dateien in `ASSETS` eintragen.
+- **Icons ändern:** SVG in `icons/` bearbeiten, dann `python werkzeuge/icons.py`.
 
 ## Veröffentlichen
 

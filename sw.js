@@ -1,18 +1,22 @@
 /* Service Worker der Flug-Anzeige.
    Strategie „Netz zuerst, Cache als Rückfall“: Mit Netz kommt immer die neueste Version,
    ohne Netz (oder nach 4 s ohne Antwort) die zuletzt gespeicherte. Lädt die Seite nie selbst neu. */
-const CACHE = "flugapp-v10";
-const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./kreisen.js", "./wind.js", "./startlandung.js", "./karte.js", "./igc.js", "./xcontest.js", "./flugbuch.js", "./zip.js", "./startbild.webp"];
+const CACHE_PREFIX = "flugapp-";   // Cache Storage gilt für die ganze Adresse (github.io): fremde Caches nie anfassen
+const CACHE = CACHE_PREFIX + "v11";
+// Alle Dateien, die die App ohne Netz braucht. tests/pwa.test.js prüft, dass keine fehlt.
+const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./kreisen.js", "./wind.js", "./startlandung.js", "./karte.js", "./igc.js", "./xcontest.js", "./flugbuch.js", "./zip.js", "./startbild.webp",
+  "./icons/icon.svg", "./icons/icon-maskable.svg", "./icons/apple-touch-icon.png", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-192.png", "./icons/icon-maskable-512.png"];
 const TIMEOUT_MS = 4000;
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  // cache: "reload": nicht aus dem HTTP-Zwischenspeicher, sonst landet bis zu 10 min alter Stand im neuen Cache
+  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS.map((u) => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith(CACHE_PREFIX) && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });

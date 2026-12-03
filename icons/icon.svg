@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Eigener Entwurf: Gleitschirm von vorn (Kappe, Leinen, Pilot). Randlos und deckend, iOS rundet die Ecken selbst. -->
+  <defs>
+    <linearGradient id="himmel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b2a44"/>
+      <stop offset="1" stop-color="#05070b"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#himmel)"/>
+  <g transform="translate(0 -20)">
+    <path d="M108 232 L256 392 M178 202 L256 392 M334 202 L256 392 M404 232 L256 392" stroke="#fff" stroke-width="11" stroke-linecap="round" fill="none"/>
+    <path d="M70 218 C104 94 408 94 442 218 C446 238 424 248 408 234 C334 176 178 176 104 234 C88 248 66 238 70 218 Z" fill="#34e07a"/>
+    <path d="M158 143 L178 197 M256 126 L256 183 M354 143 L334 197" stroke="#0d1828" stroke-width="8" stroke-linecap="round" fill="none"/>
+    <circle cx="256" cy="402" r="33" fill="#fff"/>
+  </g>
+</svg>

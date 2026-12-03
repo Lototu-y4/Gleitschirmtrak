@@ -6,7 +6,8 @@
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Flug-Anzeige">
 <title>Flug-Anzeige XCTracer</title>
 <script>
 /* Darstellung vor dem ersten Zeichnen setzen (kein Aufblitzen): Einstellung "theme" = auto | light | dark */
@@ -15,10 +16,13 @@
   try { var s = JSON.parse(localStorage.getItem("flugapp.settings.v1") || "null"); if (s && (s.theme === "light" || s.theme === "dark")) t = s.theme; } catch (e) {}
   if (t === "auto") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
   document.documentElement.setAttribute("data-theme", t);
+  // vom Home-Bildschirm gestartet (eigenes Fenster ohne Browserleisten)
+  if (navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches)) document.documentElement.classList.add("standalone");
 })();
 </script>
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23000'/%3E%3Cpath d='M8 40 Q32 8 56 40' stroke='%2334e07a' stroke-width='6' fill='none'/%3E%3Cpath d='M32 22v28' stroke='%23fff' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
 <style>
   /* ---------- Farben (Variante C) ----------
      Dunkel = Standard, Hell über data-theme="light" am <html>-Element (gesetzt im Kopf-Skript und in applyTheme). */
@@ -49,6 +53,11 @@
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 18px; -webkit-font-smoothing: antialiased; }
   body { position: fixed; inset: 0; display: flex; flex-direction: column; touch-action: manipulation;
     -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-text-size-adjust: 100%; }
+  /* Sichere Bereiche seitlich (Notch im Querformat); oben und unten regeln Statusleiste und Reiter selbst */
+  body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+  /* Als App gestartet: iOS schreibt bei "black-translucent" immer weiss in die Statusleiste – im hellen Design dunkel hinterlegen */
+  #statusgrund { display: none; position: fixed; left: 0; right: 0; top: 0; height: env(safe-area-inset-top); background: rgba(0, 0, 0, .55); z-index: 60; pointer-events: none; }
+  :root.standalone[data-theme="light"] #statusgrund { display: block; }
   h2 { font-size: 1rem; font-weight: 700; margin: 24px 2px 8px; color: var(--label); }
   h2:first-child { margin-top: 4px; }
 
@@ -69,7 +78,7 @@
   #sbRec.wait { color: var(--info); }
   #sbRec.wait::before { content: ""; width: 7px; height: 7px; border-radius: 50%; border: 2px solid currentColor; }
 
-  #errbar { position: absolute; left: 6px; right: 6px; top: calc(var(--sbar-h) + env(safe-area-inset-top) + 4px); z-index: 50;
+  #errbar { position: absolute; left: calc(6px + env(safe-area-inset-left)); right: calc(6px + env(safe-area-inset-right)); top: calc(var(--sbar-h) + env(safe-area-inset-top) + 4px); z-index: 50;
     display: none; gap: 8px; align-items: flex-start; background: var(--bad-bg); color: var(--text); border: 2px solid var(--bad); border-radius: 12px;
     padding: 8px 10px; font-size: 15px; font-weight: 600; -webkit-user-select: text; user-select: text; }
   #errbar.show { display: flex; }
@@ -459,6 +468,7 @@
 </style>
 </head>
 <body>
+<div id="statusgrund" aria-hidden="true"></div>
 
 <header id="sbar" class="st-bad"><div class="sbpill">
   <span class="dot"></span>
@@ -473,6 +483,7 @@
   <!-- ================= START ================= -->
   <section class="page scroll" id="page-start">
     <div class="startctl">
+      <div id="appHinweis" class="notice" hidden>Diese Home-Bildschirm-App hat kein Bluetooth. Zum Verbinden die Seite in „Bluefy“ öffnen.</div>
       <div id="recInterrupted"></div>
       <div class="row">
         <button id="btnConnect" class="big">Verbinden</button>
@@ -518,6 +529,8 @@
       </select>
       <label class="chk"><input type="checkbox" id="setWake"> Bildschirm wachhalten (Wake Lock)</label>
       <div class="hint">Status: <b id="wakeState">–</b></div>
+      <label class="chk"><input type="checkbox" id="setHochformat"> Hochformat festhalten</label>
+      <div class="hint">Status: <b id="orientState">–</b></div>
     </div></div>
 
     <div class="sview" id="sv-seiten" data-title="Flugseiten"><div class="sbody">
@@ -605,9 +618,15 @@
 
     <div class="sview" id="sv-app" data-title="App"><div class="sbody">
       <div class="card"><div class="kv">
-        <span>Offline-Cache</span><b id="swState">–</b>
         <span>App-Version</span><b id="appVer">–</b>
+        <span>Offline-Cache</span><b id="swState">–</b>
+        <span>Cache-Version</span><b id="swCache">–</b>
+        <span>Gestartet als</span><b id="appArt">–</b>
       </div></div>
+      <h2>Speicher</h2>
+      <div class="notice" id="speicherWarnung">Die Version auf dem Home-Bildschirm kann einen <b>eigenen Speicher</b> haben: Flugbuch, Aufzeichnungen und Einstellungen aus dem Browser sind dort dann nicht da, und umgekehrt.
+        Vor dem Wechsel im bisherigen Browser sichern und die ZIP-Datei in der neuen Version laden. Offline-Gelände und -Karten sind nicht in der Sicherung; sie müssen dort neu gespeichert werden.</div>
+      <button class="secondary" id="btnZurSicherung">Zur Sicherung (ZIP erstellen oder laden)</button>
       <button class="secondary" id="btnUpdate">Neueste Version laden (trennt Bluetooth!)</button>
     </div></div>
   </section>
@@ -1154,6 +1173,7 @@ if (bt) {
     + (window.isSecureContext ? "" : " Achtung: Die Seite läuft nicht über HTTPS!");
   $("btnConnect").disabled = true;
   $("btnTestNoSvc").disabled = true;
+  $("appHinweis").hidden = !document.documentElement.classList.contains("standalone");
 }
 
 /* ---------- UUID-Feld mit localStorage ---------- */
@@ -1529,7 +1549,7 @@ function handleLine(line, key) {
 /* =====================================================================
    FLUG-ANZEIGE
    ===================================================================== */
-const APP_VERSION = "2026-12-01.1";
+const APP_VERSION = "2026-12-03.1";
 const STALE_MS = 2000;          // ohne neue Daten länger als das → „keine Daten“
 const HOLD_MS = 2000;           // ein Messwert gilt höchstens so lange (Lücken zählen nicht)
 const MIN_COVERAGE = 0.9;       // Fenster gilt als gefüllt ab 90 % Abdeckung
@@ -1635,7 +1655,7 @@ const ICONS = {
 };
 const iconSvg = (id) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[id] || ""}</svg>`;
 const DEFAULT_SETTINGS = {
-  intWin: 16, glideWin: 10, glideMax: 60, avgWin: 10, wake: true, pilot: "", glider: "", terrRadius: 30, theme: "auto",
+  intWin: 16, glideWin: 10, glideMax: 60, avgWin: 10, wake: true, pilot: "", glider: "", terrRadius: 30, theme: "auto", hochformat: true,
   pages: {
     gleiten: { grid: "2x3", boxes: ["climb", "climbAvg", "agl", "glide", "speedAvg", "recTime"] },
     thermik: { grid: "2x4b", boxes: ["climb", "climbAvg", "altGps", "agl", "thermGain", "wind", "recTime"] },
@@ -1672,6 +1692,7 @@ function normalizeSettings(s) {
     glider: typeof s.glider === "string" ? s.glider.slice(0, 60) : "",
     terrRadius: clampInt(s.terrRadius, 5, 100, d.terrRadius),
     theme: ["auto", "light", "dark"].includes(s.theme) ? s.theme : d.theme,
+    hochformat: s.hochformat === undefined ? d.hochformat : !!s.hochformat,
     // die frühere Seite "flug" wird nicht übernommen: Gleiten und Thermik starten mit den neuen Standardkästen
     pages: Object.fromEntries(PAGE_IDS.map(pid => [pid, normalizePage(s.pages && s.pages[pid], d.pages[pid])])),
   };
@@ -2448,6 +2469,7 @@ function buildSettingsUI() {
   $("setGlider").value = settings.glider;
   $("setTerrRadius").value = settings.terrRadius;
   $("setTheme").value = settings.theme;
+  $("setHochformat").checked = settings.hochformat;
   $("appVer").textContent = APP_VERSION;
   for (const pid of PAGE_IDS) {
     const host = $("cfg-" + pid);
@@ -2496,7 +2518,7 @@ $("btnDefaults").addEventListener("click", () => {
   if (!confirm("Alle Anzeige- und Berechnungs-Einstellungen auf Standard zurücksetzen?")) return;
   const keep = { pilot: settings.pilot, glider: settings.glider };
   settings = normalizeSettings(Object.assign(JSON.parse(JSON.stringify(DEFAULT_SETTINGS)), keep));
-  saveSettings(); buildSettingsUI(); for (const pid of PAGE_IDS) buildInstrumentPage(pid); applyTheme();
+  saveSettings(); buildSettingsUI(); for (const pid of PAGE_IDS) buildInstrumentPage(pid); applyTheme(); applyOrientation();
 });
 $("btnResetMax").addEventListener("click", () => { maxAlt = null; });
 
@@ -2551,6 +2573,27 @@ function updateSettingsSummary() {
   setText("sumVer", APP_VERSION);
 }
 setNavInit();
+
+/* ---------- Ausrichtung ----------
+   Das Manifest verlangt Hochformat. Zur Laufzeit lässt sich das nur dort ändern, wo der Browser screen.orientation.lock kennt
+   (z. B. installiert unter Android). iOS kennt es nicht und beachtet auch das Manifest nicht. */
+async function applyOrientation() {
+  const o = window.screen && screen.orientation, el = $("orientState"), box = $("setHochformat");
+  if (!o || typeof o.lock !== "function") {
+    box.disabled = true;
+    el.textContent = "auf diesem Gerät nicht möglich (iPhone: Ausrichtungssperre im Kontrollzentrum)";
+    return;
+  }
+  try { await o.lock(settings.hochformat ? "portrait" : "any"); el.textContent = settings.hochformat ? "Hochformat festgehalten" : "frei drehbar"; }
+  catch (e) { el.textContent = "hier nicht möglich (nur als installierte App oder im Vollbild)"; }
+}
+$("setHochformat").addEventListener("change", () => { settings.hochformat = $("setHochformat").checked; saveSettings(); applyOrientation(); });
+$("btnZurSicherung").addEventListener("click", () => {
+  showTab("logbuch");
+  const fluege = document.querySelector('#lbSeg [data-lb="fluege"]');
+  if (fluege) fluege.click();
+  setTimeout(() => $("lbSicherung").scrollIntoView({ block: "end" }), 400);
+});
 
 /* ---------- Darstellung hell / dunkel ---------- */
 const mqLight = window.matchMedia ? matchMedia("(prefers-color-scheme: light)") : null;
@@ -3810,15 +3853,41 @@ function fbImport(dateien) {
       } catch (e) { ergebnis.fehler.push(d.name + ": " + fbText(e)); }
       await fbPause();
     }
+    const einst = fbEinstellungenUebernehmen(ergebnis.einstellungen);
     const teile = [], n = ergebnis.neu.length;
     if (n) teile.push(n + (n === 1 ? " Flug" : " Flüge") + (ergebnis.sicherung ? " aus der Sicherung übernommen" : " importiert"));
     if (ergebnis.doppelt.length) teile.push("schon im Logbuch: " + ergebnis.doppelt.join(", "));
     if (ergebnis.fehler.length) teile.push("nicht lesbar: " + ergebnis.fehler.join("; "));
     if (ergebnis.abgebrochen && !teile.length) teile.push("Zurückladen abgebrochen.");
+    if (einst.text) teile.push(einst.text);
     fbMelden(teile.join(" · ") || "Nichts importiert.");
     log("Logbuch-Import: " + (teile.join(" · ") || "nichts"), ergebnis.fehler.length ? "err" : "sys");
+    if (einst.neuLaden) {
+      try { sessionStorage.setItem(FB_GELADEN_KEY, teile.join(" · ")); } catch (e) { /* nur die Meldung danach fehlt */ }
+      location.reload();
+      return;
+    }
     fbLaden();
   });
+}
+/* Einstellungen aus einer Sicherung schreiben → {text, neuLaden}. Nur nach Rückfrage, nie während einer Aufzeichnung.
+   Die App lädt danach neu, damit alle Teile die Werte so einlesen und prüfen wie beim Start. */
+const FB_GELADEN_KEY = "flugapp.einstellungenGeladen";
+function fbEinstellungenUebernehmen(e) {
+  if (!e) return { text: "", neuLaden: false };
+  const neu = Object.entries(e.werte).filter(([k, v]) => lsGet(k) !== v);
+  if (!neu.length) return { text: "Einstellungen unverändert", neuLaden: false };
+  if (rec.active) return { text: "Einstellungen nicht übernommen (Aufzeichnung läuft)", neuLaden: false };
+  if (!confirm("Auch die Einstellungen und Wegpunkte aus der Sicherung übernehmen? Die jetzigen werden überschrieben. Die App lädt danach neu (trennt Bluetooth)."))
+    return { text: "Einstellungen nicht übernommen", neuLaden: false };
+  try { for (const [k, v] of neu) localStorage.setItem(k, v); }
+  catch (x) { return { text: "Einstellungen nicht gespeichert: " + fbText(x), neuLaden: false }; }
+  return { text: "Einstellungen übernommen", neuLaden: true };
+}
+function einstellungenGeladenMelden() {
+  let t = null;
+  try { t = sessionStorage.getItem(FB_GELADEN_KEY); sessionStorage.removeItem(FB_GELADEN_KEY); } catch (e) { return; }
+  if (t) { showErrorBanner(t, true); fbMelden(t); }
 }
 async function fbIgcEinlesen(dateiName, text, alle, ergebnis) {
   const r = Flugbuch.punkteAusIgc(text);
@@ -3900,6 +3969,7 @@ function fbSicherungErstellen() {
         await fbPause();
       }
       await dazu("logbuch.json", JSON.stringify(Flugbuch.sicherungVerzeichnis(eintraege, APP_VERSION, stand), null, 1), stand);
+      await dazu(Flugbuch.EINSTELLUNGEN_DATEI, JSON.stringify(Flugbuch.einstellungenVerzeichnis(lsGet, APP_VERSION, stand), null, 1), stand);
       const blob = new Blob(zip.ende(), { type: "application/zip" });
       const d = new Date(stand), p = (n) => String(n).padStart(2, "0");
       fb.sicherung = { blob, bytes: blob.size, anzahl: eintraege.length, stand,
@@ -3953,6 +4023,13 @@ async function fbZipEinlesen(d, alle, ergebnis) {
   }
   const s = Flugbuch.sicherungLesen(await text("logbuch.json"));
   ergebnis.sicherung = true;
+  if (zip.hat(Flugbuch.EINSTELLUNGEN_DATEI)) {
+    // erst merken: übernommen wird nach den Flügen (fbEinstellungenUebernehmen), weil die App dafür neu lädt
+    try {
+      ergebnis.einstellungen = Flugbuch.einstellungenLesen(await text(Flugbuch.EINSTELLUNGEN_DATEI));
+      for (const k of ergebnis.einstellungen.fehler) ergebnis.fehler.push("Einstellung " + k + " unbrauchbar");
+    } catch (x) { ergebnis.fehler.push(fbText(x)); }
+  }
   const schonDa = (fl) => alle.find(f => f.id === fl.id || Flugbuch.istDuplikat(f.werte, fl.werte));
   const neu = s.eintraege.filter(e => !schonDa(e.flug)), da = s.eintraege.length - neu.length;
   const vom = s.erstellt ? " vom " + new Date(s.erstellt).toLocaleString("de-CH", { dateStyle: "medium", timeStyle: "short" }) : "";
@@ -4016,15 +4093,15 @@ function fbSicherungZeichnen() {
   else {
     if (fb.sicherungLaeuft) html += '<button type="button" disabled>Sicherung wird erstellt …</button>';
     else if (fb.sicherung) html += `<button type="button" id="lbSichGeben">Speichern …</button>`;
-    else if (l.length) html += `<button type="button" id="lbSichErstellen">Alle Flüge sichern</button>`;
+    else html += `<button type="button" id="lbSichErstellen">${l.length ? "Alle Flüge sichern" : "Einstellungen sichern"}</button>`;
     html += '<label class="knopf" for="lbSicherungDatei">Sicherung laden</label>';
   }
   html += "</div>";
   html += fb.sicherung
     ? `<div class="lbhinweis">Bereit: ${fb.sicherung.anzahl} ${fb.sicherung.anzahl === 1 ? "Flug" : "Flüge"}, ${esc(fbMb(fb.sicherung.bytes))}. „Speichern“ öffnet das Teilen-Menü – dort z. B. „In Dateien sichern“ (iCloud Drive) wählen.</div>`
-    : `<div class="lbhinweis">Eine ZIP-Datei mit allen Flügen: Namen und Werte, jeder Flug als IGC-Datei und die GPS-Daten der Aufzeichnungen.
+    : `<div class="lbhinweis">Eine ZIP-Datei mit allen Flügen (Namen und Werte, jeder Flug als IGC-Datei, GPS-Daten der Aufzeichnungen), den Einstellungen und Wegpunkten.
        ${sp.dauerhaft === true ? "" : "Der Browser darf die Daten der App bei Speichermangel löschen – dann ist das Logbuch weg. "}Die Sicherung ausserhalb der App ablegen (Dateien, iCloud, Computer).
-       „Sicherung laden“ ergänzt das Logbuch, vorhandene Flüge bleiben.</div>`;
+       „Sicherung laden“ ergänzt das Logbuch, vorhandene Flüge bleiben; Einstellungen werden erst nach Rückfrage ersetzt.</div>`;
   host.innerHTML = html + "</div>";
   // Hinweis oben in der Liste, solange Flüge nicht gesichert sind
   const banner = $("lbSichBanner");
@@ -4503,21 +4580,34 @@ function fbAbspielen(an) {
    ===================================================================== */
 let swState = "wird geprüft …";
 async function checkOffline() {
-  if (!("serviceWorker" in navigator)) { swState = "nicht verfügbar (dieser Browser unterstützt keinen Service Worker)"; return; }
+  setText("appArt", document.documentElement.classList.contains("standalone") ? "App vom Home-Bildschirm" : "Seite im Browser");
+  if (!("serviceWorker" in navigator)) { swState = "nicht verfügbar (dieser Browser unterstützt keinen Service Worker)"; setText("swState", swState); return; }
   try {
     await navigator.serviceWorker.register("./sw.js");
     const hit = ("caches" in window) && (await caches.match("./index.html", { ignoreSearch: true }) || await caches.match("./", { ignoreSearch: true }));
     if (navigator.serviceWorker.controller && hit) swState = "aktiv – Seite lädt auch ohne Netz";
     else if (hit) swState = "eingerichtet – ab dem nächsten Laden aktiv";
     else swState = "wird eingerichtet …";
+    await cacheVersionZeigen();
   } catch (e) { swState = "Fehler: " + errText(e); log("Service Worker: " + errText(e), "err"); }
+  setText("swState", swState);
 }
-navigator.serviceWorker && navigator.serviceWorker.addEventListener("controllerchange", () => checkOffline());
+// Nur die Caches dieser App: unter derselben Adresse (github.io) können andere Projekte eigene haben
+async function cacheVersionZeigen() {
+  if (!("caches" in window)) return;
+  const namen = (await caches.keys()).filter(k => k.startsWith("flugapp-v"));
+  setText("swCache", namen.join(", ") || "–");
+}
+if (navigator.serviceWorker) {
+  navigator.serviceWorker.addEventListener("controllerchange", () => checkOffline());
+  navigator.serviceWorker.ready.then(() => checkOffline()).catch(() => {});
+}
 $("btnUpdate").addEventListener("click", async () => {
+  // Den Cache nicht löschen: mit Netz holt der Service Worker ohnehin die neueste Version, ohne Netz bliebe sonst nichts
+  if (!navigator.onLine) { showErrorBanner("Kein Netz – die neueste Version lässt sich jetzt nicht laden."); return; }
   if (!confirm("Neueste Version laden? Die Seite wird neu geladen und die Bluetooth-Verbindung getrennt.")) return;
   try {
     if (rec.active) await recFlush();
-    if ("caches" in window) for (const k of await caches.keys()) await caches.delete(k);
     const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
     if (reg) await reg.update();
   } catch (e) { log("Aktualisieren: " + errText(e), "err"); }
@@ -4541,6 +4631,8 @@ terrainInit();
 kartenInit();
 buildKarteSettingsUI();
 requestWakeLock();
+applyOrientation();
+einstellungenGeladenMelden();
 
 /* ---------- Laufende Statusanzeige ---------- */
 function updateDrops() {
