@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fluganzeige Varianten</title>
+<style>
+  /* ---------- Galerie (nur Vergleichsseite) ---------- */
+  :root {
+    --g-bg: #d8dce2; --g-text: #15181c; --g-dim: #555d68; --g-ctl: #ffffff; --g-ctl-on: #15181c; --g-ctl-on-text: #fff; --g-line: #b9bfc8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --g-bg: #2a2e34; --g-text: #eef1f4; --g-dim: #a3abb5; --g-ctl: #3a3f47; --g-ctl-on: #eef1f4; --g-ctl-on-text: #15181c; --g-line: #4a5059;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--g-bg); color: var(--g-text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 16px; line-height: 1.45; padding: 24px 16px 64px; }
+  .g-head { max-width: 860px; margin: 0 auto 8px; }
+  .g-head h1 { font-size: 28px; line-height: 1.15; margin: 0 0 6px; letter-spacing: -0.01em; }
+  .g-head p { margin: 0 0 14px; color: var(--g-dim); max-width: 64ch; }
+  .g-ctl { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 8px; }
+  .seg { display: inline-flex; background: var(--g-ctl); border-radius: 12px; padding: 3px; border: 1px solid var(--g-line); }
+  .seg button { font: inherit; font-weight: 600; border: 0; background: transparent; color: var(--g-text); padding: 8px 14px; border-radius: 9px; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--g-ctl-on); color: var(--g-ctl-on-text); }
+  .seg button:focus-visible, .plain:focus-visible { outline: 3px solid #3b82f6; outline-offset: 2px; }
+  .plain { font: inherit; font-weight: 600; background: var(--g-ctl); color: var(--g-text); border: 1px solid var(--g-line); border-radius: 12px; padding: 8px 14px; cursor: pointer; }
+
+  .variant { max-width: 860px; margin: 40px auto 0; }
+  .variant h2 { font-size: 22px; margin: 0 0 4px; }
+  .variant .why { margin: 0 0 16px; color: var(--g-dim); max-width: 70ch; }
+  .variant .why b { color: var(--g-text); font-weight: 600; }
+  .pair { display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; }
+  .pair figure { margin: 0; }
+  .pair figcaption { text-align: center; color: var(--g-dim); font-weight: 600; margin-top: 10px; }
+
+  /* ---------- Telefon-Rahmen ---------- */
+  .phone { width: 390px; max-width: calc(100vw - 32px); height: 780px; border-radius: 48px; border: 11px solid #0d0e10;
+    overflow: hidden; position: relative; box-shadow: 0 0 0 1px #3b3e44; }
+  .screen { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--bg); color: var(--num);
+    font-family: var(--font); -webkit-font-smoothing: antialiased; }
+  .notch { height: 34px; flex: none; display: flex; justify-content: center; align-items: flex-start; padding-top: 8px; }
+  .notch i { width: 110px; height: 26px; border-radius: 14px; background: #0d0e10; }
+
+  /* ================================================================
+     Design-Tokens je Variante und Modus
+     ================================================================ */
+  /* A · Wingman klassisch */
+  .phone[data-v="a"][data-m="light"] {
+    --font: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    --bg: #eceff3; --card: #ffffff; --card-line: #e0e4ea; --radius: 18px; --gap: 8px;
+    --label: #69717d; --icon: #2563eb; --num: #000000; --sub: #69717d;
+    --pos: #0a8a3a; --neg: #cf2e2e; --warn: #a86300; --warn-bg: #ffe9b8; --ok: #0a8a3a;
+    --bar-bg: #ffffff; --bar-line: #e0e4ea; --bar-text: #69717d; --bar-on-bg: #2563eb; --bar-on-text: #ffffff;
+    --accent: #2563eb; --accent-text: #ffffff; --danger: #cf2e2e; --notice-bg: #fff4d6; --notice-text: #6b4600;
+  }
+  .phone[data-v="a"][data-m="dark"] {
+    --font: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    --bg: #000000; --card: #1b1d21; --card-line: #1b1d21; --radius: 18px; --gap: 8px;
+    --label: #a1a8b2; --icon: #6ea8ff; --num: #ffffff; --sub: #a1a8b2;
+    --pos: #3ddc84; --neg: #ff6b6b; --warn: #ffb020; --warn-bg: #ffb020; --ok: #3ddc84;
+    --bar-bg: #1b1d21; --bar-line: #1b1d21; --bar-text: #a1a8b2; --bar-on-bg: #6ea8ff; --bar-on-text: #000000;
+    --accent: #6ea8ff; --accent-text: #000000; --danger: #ff6b6b; --notice-bg: #2b2108; --notice-text: #ffd98a;
+  }
+  /* B · Thermik-Kacheln */
+  .phone[data-v="b"][data-m="light"] {
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    --bg: #f2f3f5; --card: #ffffff; --card-line: #e3e6ea; --radius: 24px; --gap: 6px;
+    --label: #5b6472; --icon: #0b84c6; --icon-fg: #ffffff; --num: #000000; --sub: #5b6472;
+    --pos: #0b7a35; --neg: #c42b2b; --warn: #9c5a00; --warn-bg: #ffe2a3; --ok: #0b7a35;
+    --bar-bg: #f2f3f5; --bar-line: transparent; --bar-text: #5b6472; --bar-on-bg: transparent; --bar-on-text: #000000;
+    --accent: #0b84c6; --accent-text: #ffffff; --danger: #c42b2b; --notice-bg: #fff1d1; --notice-text: #6b4600;
+  }
+  .phone[data-v="b"][data-m="dark"] {
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    --bg: #000000; --card: #000000; --card-line: #2c3139; --radius: 24px; --gap: 6px;
+    --label: #a7aeb8; --icon: #38bdf8; --icon-fg: #000000; --num: #ffffff; --sub: #a7aeb8;
+    --pos: #34e07a; --neg: #ff6363; --warn: #ffb020; --warn-bg: #ffb020; --ok: #34e07a;
+    --bar-bg: #000000; --bar-line: #2c3139; --bar-text: #a7aeb8; --bar-on-bg: transparent; --bar-on-text: #ffffff;
+    --accent: #38bdf8; --accent-text: #000000; --danger: #ff6363; --notice-bg: #261d06; --notice-text: #ffd98a;
+  }
+  /* C · Kompakt mit Steigbalken */
+  .phone[data-v="c"][data-m="light"] {
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    --bg: #e6e9ed; --card: #ffffff; --card-line: #ffffff; --radius: 12px; --gap: 4px;
+    --label: #4f5864; --num: #000000; --sub: #5f6873;
+    --c-vert: #0f8a7e; --c-alt: #7346d9; --c-move: #2563eb; --c-time: #5f6873;
+    --pos: #0a8a3a; --neg: #cf2e2e; --warn: #a86300; --warn-bg: #ffe2a3; --ok: #0a8a3a;
+    --bar-bg: #ffffff; --bar-line: #d5dae0; --bar-text: #4f5864; --bar-on-bg: #000000; --bar-on-text: #ffffff;
+    --accent: #000000; --accent-text: #ffffff; --danger: #cf2e2e; --notice-bg: #fff1d1; --notice-text: #6b4600;
+  }
+  .phone[data-v="c"][data-m="dark"] {
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    --bg: #000000; --card: #15171b; --card-line: #15171b; --radius: 12px; --gap: 4px;
+    --label: #b3bac3; --num: #ffffff; --sub: #a1a8b2;
+    --c-vert: #2dd4bf; --c-alt: #a78bfa; --c-move: #60a5fa; --c-time: #a1a8b2;
+    --pos: #34e07a; --neg: #ff6b6b; --warn: #ffb020; --warn-bg: #ffb020; --ok: #34e07a;
+    --bar-bg: #15171b; --bar-line: #15171b; --bar-text: #b3bac3; --bar-on-bg: #ffffff; --bar-on-text: #000000;
+    --accent: #ffffff; --accent-text: #000000; --danger: #ff6b6b; --notice-bg: #261d06; --notice-text: #ffd98a;
+  }
+
+  /* ---------- Statuszeile ---------- */
+  .sbar { flex: none; height: 34px; display: flex; align-items: center; gap: 10px; padding: 0 14px; font-size: 15px; font-weight: 700;
+    color: var(--num); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .sbar .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--ok); flex: none; }
+  .sbar .grow { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+  .sbar .meta { color: var(--sub); font-weight: 600; }
+  .sbar .rec { color: var(--neg); display: inline-flex; align-items: center; gap: 5px; }
+  .sbar .rec::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: currentColor; }
+  .phone[data-v="a"] .sbar { margin: 0 var(--gap); padding: 0 12px; background: var(--card); border-radius: 14px; border: 1px solid var(--card-line); }
+
+  /* ---------- Inhalt ---------- */
+  .body { flex: 1; min-height: 0; position: relative; }
+  .igrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); height: 100%; padding: var(--gap); }
+
+  .ibox { position: relative; container-type: size; min-width: 0; min-height: 0; overflow: hidden;
+    background: var(--card); border: 1.5px solid var(--card-line); border-radius: var(--radius);
+    display: flex; flex-direction: column; padding: 10px 12px 8px; }
+  .lbl { display: flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 650; color: var(--label); line-height: 1.15; min-height: 22px; }
+  .lbl .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lbl .uhead { display: none; font-weight: 700; }
+  .ic { width: 20px; height: 20px; flex: none; color: var(--icon); display: inline-flex; }
+  .ic svg { width: 100%; height: 100%; }
+  .val { flex: 1; min-height: 0; display: flex; flex-wrap: wrap; align-content: center; align-items: baseline; gap: 0 0.14em; white-space: nowrap; overflow: hidden;
+    font-size: 64px; font-size: min(34cqw, 56cqh); line-height: 1; }
+  .num { font-weight: 800; letter-spacing: -0.025em; font-variant-numeric: tabular-nums; color: var(--num); }
+  .unit { font-size: 0.34em; font-weight: 700; color: var(--num); letter-spacing: 0; }
+  .ibox[data-id="course"] .unit { font-size: 0.5em; align-self: flex-start; margin-left: -0.1em; }
+  .sub { font-size: 14px; font-weight: 600; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 1.2em; }
+  .ibox.long .val { font-size: min(21cqw, 46cqh); }
+  .ibox.t-pos .num { color: var(--pos); } .ibox.t-neg .num { color: var(--neg); }
+
+  /* Kurs-Pfeil dreht mit */
+  .ic.rot svg { transition: transform .4s ease; }
+
+  /* Keine Daten */
+  .flag { display: none; position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%); z-index: 2; background: var(--warn-bg); color: #000;
+    font-size: 13px; font-weight: 800; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+  .ibox.stale { border-style: dashed; border-color: var(--warn); }
+  .ibox.stale .flag { display: inline-block; }
+  .ibox.stale .num, .ibox.stale .unit, .ibox.stale .sub { opacity: .3; color: var(--num) !important; }
+
+  /* ---------- A: Wingman klassisch ---------- */
+  .phone[data-v="a"] .igrid { padding-top: 8px; }
+
+  /* ---------- B: Thermik-Kacheln ---------- */
+  .phone[data-v="b"] .ic { width: 26px; height: 26px; border-radius: 50%; background: var(--icon); color: var(--icon-fg); padding: 5px; }
+  .phone[data-v="b"] .val { justify-content: center; }
+  .phone[data-v="b"] .sub { text-align: center; }
+  .phone[data-v="b"] .ibox.t-pos { background: color-mix(in srgb, var(--pos) var(--tint, 0%), var(--card)); border-color: color-mix(in srgb, var(--pos) 45%, var(--card)); }
+  .phone[data-v="b"] .ibox.t-neg { background: color-mix(in srgb, var(--neg) var(--tint, 0%), var(--card)); border-color: color-mix(in srgb, var(--neg) 45%, var(--card)); }
+  .phone[data-v="b"] .ibox.t-pos .ic { background: var(--pos); } .phone[data-v="b"] .ibox.t-neg .ic { background: var(--neg); }
+  .phone[data-v="b"][data-m="dark"] .ibox.t-pos .ic, .phone[data-v="b"][data-m="dark"] .ibox.t-neg .ic { color: #000; }
+  .phone[data-v="b"] .ibox.stale { background: var(--card); }
+
+  /* ---------- C: Kompakt mit Steigbalken ---------- */
+  .phone[data-v="c"] .ibox { padding: 8px 10px 6px; }
+  .phone[data-v="c"] .lbl { font-size: 14px; gap: 6px; }
+  .phone[data-v="c"] .ic { width: 18px; height: 18px; }
+  .phone[data-v="c"] .ibox[data-cat="vert"] .ic { color: var(--c-vert); }
+  .phone[data-v="c"] .ibox[data-cat="alt"] .ic { color: var(--c-alt); }
+  .phone[data-v="c"] .ibox[data-cat="move"] .ic { color: var(--c-move); }
+  .phone[data-v="c"] .ibox[data-cat="time"] .ic { color: var(--c-time); }
+  .phone[data-v="c"] .lbl .uhead { display: inline; color: var(--label); }
+  .phone[data-v="c"] .unit { display: none; }
+  .phone[data-v="c"] .val { font-size: min(38cqw, 62cqh); }
+  .phone[data-v="c"] .ibox.long .val { font-size: min(22cqw, 48cqh); }
+  .phone[data-v="c"] .ibox.hasbar { padding-right: 24px; }
+  .vbar { display: none; position: absolute; right: 7px; top: 10px; bottom: 10px; width: 9px; border-radius: 5px;
+    background: color-mix(in srgb, var(--sub) 22%, transparent); }
+  .vbar::before { content: ""; position: absolute; left: -3px; right: -3px; top: 50%; height: 2px; margin-top: -1px; background: var(--sub); border-radius: 1px; }
+  .vbar i { position: absolute; left: 0; right: 0; border-radius: 5px; }
+  .phone[data-v="c"] .vbar { display: block; }
+  .ibox.t-pos .vbar i { background: var(--pos); bottom: 50%; }
+  .ibox.t-neg .vbar i { background: var(--neg); top: 50%; }
+  .ibox.stale .vbar i { opacity: .3; }
+
+  /* ---------- Reiter unten ---------- */
+  .tabs { flex: none; height: 78px; display: flex; gap: 6px; padding: 8px var(--gap) 22px; background: var(--bar-bg); border-top: 1px solid var(--bar-line); }
+  .tabs span { flex: 1; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 750; color: var(--bar-text); border-radius: 12px; }
+  .tabs span.on { background: var(--bar-on-bg); color: var(--bar-on-text); }
+  .phone[data-v="a"] .tabs span.on { border-radius: 999px; }
+  .phone[data-v="b"] .tabs span { flex-direction: column; gap: 4px; }
+  .phone[data-v="b"] .tabs span.on::after { content: ""; width: 22px; height: 4px; border-radius: 2px; background: var(--accent); }
+  .phone[data-v="b"] .tabs span:not(.on)::after { content: ""; height: 4px; }
+  .phone[data-v="c"] .tabs { gap: 0; padding: 0 0 22px; }
+  .phone[data-v="c"] .tabs span { border-radius: 0; }
+
+  /* ---------- Startseite ---------- */
+  .start { position: absolute; inset: 0; overflow: auto; padding: 10px calc(var(--gap) + 6px) 20px; display: flex; flex-direction: column; gap: 10px; scrollbar-width: none; }
+  .start::-webkit-scrollbar { display: none; }
+  .hero { background: var(--card); border: 1.5px solid var(--card-line); border-radius: var(--radius); padding: 18px 16px; }
+  .hero .row1 { display: flex; align-items: center; gap: 10px; }
+  .hero .ok-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 5px color-mix(in srgb, var(--ok) 22%, transparent); }
+  .hero .state { font-size: 30px; font-weight: 800; color: var(--ok); letter-spacing: -0.01em; }
+  .hero .dev { margin-top: 6px; font-size: 16px; font-weight: 600; color: var(--sub); }
+  .hero .kv { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+  .hero .kv div { background: var(--bg); border-radius: calc(var(--radius) - 6px); padding: 8px 10px; }
+  .hero .kv small { display: block; font-size: 13px; font-weight: 600; color: var(--sub); }
+  .hero .kv b { font-size: 20px; font-variant-numeric: tabular-nums; }
+  .btn { display: flex; align-items: center; justify-content: center; min-height: 56px; border-radius: calc(var(--radius) - 2px);
+    font-size: 18px; font-weight: 750; background: var(--card); color: var(--num); border: 1.5px solid var(--card-line); }
+  .btn.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); min-height: 80px; font-size: 22px; }
+  .btn.ghost { opacity: .45; }
+  .brow { display: flex; gap: 8px; } .brow .btn { flex: 1; }
+  .phone[data-v="b"] .btn { border-radius: 999px; }
+  .hint { font-size: 14px; color: var(--sub); margin: 0 2px; }
+  .notice { background: var(--notice-bg); color: var(--notice-text); border-radius: calc(var(--radius) - 4px); padding: 10px 12px; font-size: 14px; font-weight: 600; }
+
+  @media (max-width: 440px) {
+    body { padding-inline: 16px; }
+    .phone { height: 720px; border-width: 8px; border-radius: 40px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="g-head">
+  <h1>Fluganzeige: drei Vorschläge</h1>
+  <p>Alle drei folgen Wingman: helle Karte, kleines Symbol mit grauer Bezeichnung oben links, grosse Zahl, eine graue Zusatzzeile.
+    Sie unterscheiden sich darin, wie Steigen und Sinken auffallen, wie dicht die Kästen stehen und wie der dunkle Modus aussieht.
+    Die Werte laufen simuliert, die Gleitzahl zeigt absichtlich „keine Daten“.</p>
+  <div class="g-ctl">
+    <div class="seg" role="group" aria-label="Ansicht">
+      <button data-view="6" aria-pressed="true">Flug 2×3</button>
+      <button data-view="8" aria-pressed="false">Flug 2×4</button>
+      <button data-view="start" aria-pressed="false">Startseite</button>
+    </div>
+    <button class="plain" id="pause">Werte anhalten</button>
+  </div>
+</header>
+
+<section class="variant" data-v="a">
+  <h2>A · Wingman klassisch</h2>
+  <p class="why">Am nächsten am Vorbild: weisse Karten mit runden Ecken auf hellgrauem Grund, blaue Symbole, Einheit direkt hinter der Zahl.
+    Steigen und Sinken färben nur die Zahl. <b>Dunkel:</b> schwarzer Grund, dunkelgraue Karten. Auf dem iPhone mit abgerundeter Systemschrift.</p>
+  <div class="pair"></div>
+</section>
+
+<section class="variant" data-v="b">
+  <h2>B · Thermik-Kacheln</h2>
+  <p class="why">Steigen und Sinken färben die ganze Kachel, je stärker, desto satter. So sieht man den Bart aus dem Augenwinkel.
+    Symbole in runden Plaketten, Zahlen mittig. <b>Dunkel:</b> reines Schwarz mit feinen Rahmen (spart Akku auf OLED-Displays).</p>
+  <div class="pair"></div>
+</section>
+
+<section class="variant" data-v="c">
+  <h2>C · Kompakt mit Steigbalken</h2>
+  <p class="why">Schmale Abstände und die Einheit in der Kopfzeile, dadurch die grössten Ziffern der drei.
+    Ein Balken am Rand zeigt Steigen und Sinken bis ±5 m/s. Symbolfarben nach Art: Steigen, Höhe, Bewegung, Zeit.
+    <b>Dunkel:</b> schwarzer Grund, fast schwarze Karten.</p>
+  <div class="pair"></div>
+</section>
+
+<script>
+"use strict";
+const MINUS = "−";
+const ICONS = {
+  climb:   '<path d="M12 20V5M6 11l6-6 6 6"/>',
+  climbAvg:'<path d="M3 16c2.5 0 3-5 5.5-5s3 4 5.5 4 3-7 7-7"/><path d="M17 8h4v4"/>',
+  altGps:  '<path d="M2.5 20l6.5-11 4 6.5 2.5-3.5 6 8z"/>',
+  speed:   '<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4.5-5.5"/><circle cx="12" cy="17" r="1.2"/>',
+  glide:   '<path d="M3.5 9.5C6 5.5 18 5.5 20.5 9.5"/><path d="M3.5 9.5L12 19l8.5-9.5M8 7.2L12 19l4-11.8"/>',
+  course:  '<path d="M12 3l6.5 17-6.5-4-6.5 4z"/>',
+  agl:     '<path d="M2 21l6-8 4 5 3-3 7 6z"/><path d="M16 3v8M13.5 5.5L16 3l2.5 2.5"/>',
+  recTime: '<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.8 2M9.5 2.5h5M12 2.5v3.5"/>',
+};
+const INSTR = {
+  climb:    { name: "Steigen", unit: "m/s", cat: "vert", bar: true },
+  climbAvg: { name: "Integr. Steigen", unit: "m/s", cat: "vert", bar: true },
+  altGps:   { name: "GPS-Höhe", unit: "m", cat: "alt" },
+  speed:    { name: "Geschw. über Grund", unit: "km/h", cat: "move" },
+  glide:    { name: "Gleitzahl über Grund", unit: "", cat: "move" },
+  course:   { name: "Kurs über Grund", unit: "°", cat: "move" },
+  agl:      { name: "Höhe über Grund", unit: "m", cat: "alt" },
+  recTime:  { name: "Aufzeichnung", unit: "", cat: "time", cls: "long" },
+};
+const LAYOUT = { 6: ["climb", "climbAvg", "altGps", "speed", "glide", "course"],
+                 8: ["climb", "climbAvg", "altGps", "agl", "speed", "glide", "course", "recTime"] };
+
+const svg = (id) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[id]}</svg>`;
+
+/* ---------- Simulation ---------- */
+const sim = { t: 0, alt: 3052, rec: 56 * 60 + 1, avgBuf: [] };
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let running = !reduce;
+function fmtSigned(v) { const r = Number(v.toFixed(1)); return r === 0 ? "0.0" : (r > 0 ? "+" : MINUS) + Math.abs(r).toFixed(1); }
+function compass8(d) { return ["N", "NO", "O", "SO", "S", "SW", "W", "NW"][Math.round(((d % 360) + 360) % 360 / 45) % 8]; }
+function fmtDur(s) { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return h + ":" + String(m).padStart(2, "0") + ":" + String(x).padStart(2, "0"); }
+
+function values() {
+  const t = sim.t;
+  // Ruhezustand (reduzierte Bewegung / angehalten am Anfang): Steigen positiv, Mittel negativ
+  const climb = reduce && sim.t === 0 ? 2.4 : 2.7 * Math.sin(t / 3.3) + 0.7 * Math.sin(t / 1.1) + 0.3;
+  sim.avgBuf.push(climb); if (sim.avgBuf.length > 64) sim.avgBuf.shift();
+  const avg = reduce && sim.t === 0 ? -0.8 : 2.1 * Math.sin((t - 9) / 3.3);
+  const speed = 38 + 5 * Math.sin(t / 5.7);
+  const course = (235 + 18 * Math.sin(t / 7.1) + 360) % 360;
+  const ground = 1768;
+  const v = {
+    climb:    { text: fmtSigned(climb), sub: "LXWP0", tone: climb >= 0.05 ? "pos" : climb <= -0.05 ? "neg" : "", raw: climb },
+    climbAvg: { text: fmtSigned(avg), sub: "Mittel 16 s", tone: avg >= 0.05 ? "pos" : avg <= -0.05 ? "neg" : "", raw: avg },
+    altGps:   { text: String(Math.round(sim.alt)), sub: "über Meer" },
+    agl:      { text: String(Math.round(sim.alt - ground)), sub: "Gelände " + ground + " m" },
+    speed:    { text: String(Math.round(speed)), sub: "GPS" },
+    glide:    { text: "8.7", sub: "Mittel 10 s", stale: true },
+    course:   { text: String(Math.round(course)).padStart(3, "0"), sub: compass8(course), rot: course },
+    recTime:  { text: fmtDur(sim.rec), sub: "Aufzeichnung läuft", tone: "" },
+  };
+  return v;
+}
+
+/* ---------- Aufbau ---------- */
+let view = "6";
+const phones = [];
+function phoneHTML(v, m) {
+  return `<div class="phone" data-v="${v}" data-m="${m}"><div class="screen">
+    <div class="notch"><i></i></div>
+    <div class="sbar"><span class="dot"></span><span class="grow">verbunden</span><span class="meta">0.3 s</span><span class="meta">12/s</span><span class="rec">0:56:01</span></div>
+    <div class="body"></div>
+    <nav class="tabs"></nav>
+  </div></div>`;
+}
+function boxHTML(id) {
+  const d = INSTR[id];
+  return `<div class="ibox${d.cls ? " " + d.cls : ""}${d.bar ? " hasbar" : ""}" data-id="${id}" data-cat="${d.cat}">
+    <div class="lbl"><span class="ic${id === "course" ? " rot" : ""}">${svg(id)}</span><span class="name">${d.name}</span><span class="uhead">${d.unit}</span></div>
+    <span class="flag">Keine Daten</span>
+    <div class="val"><span class="num">–</span>${d.unit ? `<span class="unit">${d.unit}</span>` : ""}</div>
+    <div class="sub"></div>
+    ${d.bar ? '<div class="vbar"><i></i></div>' : ""}
+  </div>`;
+}
+const START_HTML = `<div class="start">
+  <div class="hero">
+    <div class="row1"><span class="ok-dot"></span><span class="state">Verbunden</span></div>
+    <div class="dev">XCTracer Mini V</div>
+    <div class="kv"><div><small>Letzte Nachricht</small><b>0.3 s</b></div><div><small>Daten</small><b>12 Zeilen/s</b></div>
+      <div><small>GPS</small><b>9 Satelliten</b></div><div><small>Aufzeichnung</small><b>0:56:01</b></div></div>
+  </div>
+  <div class="brow"><span class="btn ghost">Verbinden</span><span class="btn">Trennen</span></div>
+  <span class="btn primary">Zur Fluganzeige</span>
+  <span class="btn" style="color:var(--danger)">Flug beenden</span>
+  <p class="hint">Der Flug läuft weiter, solange die Aufzeichnung nicht beendet ist.</p>
+  <div class="notice">Eigenbau ohne Zulassung, nur Ergänzung zum Hauptinstrument.</div>
+</div>`;
+
+function build() {
+  for (const p of phones) {
+    const body = p.el.querySelector(".body"), tabs = p.el.querySelector(".tabs");
+    if (view === "start") {
+      body.innerHTML = START_HTML;
+      tabs.innerHTML = '<span class="on">Start</span><span>Einstellungen</span><span>Debug</span>';
+      p.boxes = [];
+    } else {
+      const ids = LAYOUT[view];
+      body.innerHTML = `<div class="igrid" style="grid-template-rows:repeat(${ids.length / 2},minmax(0,1fr))">${ids.map(boxHTML).join("")}</div>`;
+      tabs.innerHTML = '<span class="on">Flug</span><span>Info</span><span>Menü</span>';
+      p.boxes = [...body.querySelectorAll(".ibox")].map(el => ({ el, id: el.dataset.id, num: el.querySelector(".num"), val: el.querySelector(".val"),
+        sub: el.querySelector(".sub"), bar: el.querySelector(".vbar i"), ic: el.querySelector(".ic svg"), base: el.className }));
+    }
+  }
+  render();
+}
+function fit(val) {
+  val.style.fontSize = "";
+  // Zahl und Einheit sollen auf einer Zeile bleiben: Breite beider Teile plus Abstand messen
+  const kids = [...val.children].filter(k => k.offsetParent !== null);
+  const fs = parseFloat(getComputedStyle(val).fontSize);
+  const avail = val.clientWidth, need = kids.reduce((s, k) => s + k.getBoundingClientRect().width, 0) + (kids.length - 1) * 0.14 * fs + 2;
+  if (need > avail && avail > 0) val.style.fontSize = (fs * avail / need * 0.98) + "px";
+}
+function render() {
+  const v = values();
+  for (const p of phones) for (const b of p.boxes) {
+    const d = v[b.id];
+    b.el.className = b.base + (d.tone ? " t-" + d.tone : "") + (d.stale ? " stale" : "");
+    if (b.num.textContent !== d.text) { b.num.textContent = d.text; fit(b.val); }
+    b.sub.textContent = d.sub;
+    if (d.raw !== undefined) {
+      const s = Math.min(1, Math.abs(d.raw) / 5);
+      b.el.style.setProperty("--tint", (8 + s * 26).toFixed(0) + "%");
+      if (b.bar) b.bar.style.height = (s * 50).toFixed(1) + "%";
+    }
+    if (d.rot !== undefined) b.ic.style.transform = "rotate(" + d.rot.toFixed(0) + "deg)";
+  }
+}
+
+for (const sec of document.querySelectorAll(".variant")) {
+  const pair = sec.querySelector(".pair");
+  for (const [m, label] of [["light", "Hell"], ["dark", "Dunkel"]]) {
+    const fig = document.createElement("figure");
+    fig.innerHTML = phoneHTML(sec.dataset.v, m) + `<figcaption>${label}</figcaption>`;
+    pair.appendChild(fig);
+    phones.push({ el: fig.firstElementChild, boxes: [] });
+  }
+}
+document.querySelectorAll("[data-view]").forEach(btn => btn.onclick = () => {
+  view = btn.dataset.view;
+  document.querySelectorAll("[data-view]").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+  build();
+});
+const pauseBtn = document.getElementById("pause");
+function syncPause() { pauseBtn.textContent = running ? "Werte anhalten" : "Werte laufen lassen"; }
+pauseBtn.onclick = () => { running = !running; syncPause(); };
+syncPause();
+setInterval(() => {
+  if (!running) return;
+  sim.t += 0.5;
+  const c = 2.7 * Math.sin(sim.t / 3.3) + 0.7 * Math.sin(sim.t / 1.1) + 0.3;
+  sim.alt += c * 0.5;
+  if (sim.t % 1 === 0) sim.rec++;
+  render();
+}, 500);
+addEventListener("resize", () => phones.forEach(p => p.boxes.forEach(b => fit(b.val))));
+build();
+</script>
+</body>
+</html>

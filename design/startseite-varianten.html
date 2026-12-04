@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Startseite Varianten</title>
+<style>
+  /* ---------- Galerie (nur Vergleichsseite) ---------- */
+  :root {
+    --g-bg: #d8dce2; --g-text: #15181c; --g-dim: #555d68; --g-ctl: #ffffff; --g-ctl-on: #15181c; --g-ctl-on-text: #fff; --g-line: #b9bfc8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --g-bg: #2a2e34; --g-text: #eef1f4; --g-dim: #a3abb5; --g-ctl: #3a3f47; --g-ctl-on: #eef1f4; --g-ctl-on-text: #15181c; --g-line: #4a5059;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--g-bg); color: var(--g-text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 16px; line-height: 1.45; padding: 24px 16px 64px; }
+  .g-head { max-width: 860px; margin: 0 auto 8px; }
+  .g-head h1 { font-size: 28px; line-height: 1.15; margin: 0 0 6px; letter-spacing: -0.01em; }
+  .g-head p { margin: 0 0 14px; color: var(--g-dim); max-width: 66ch; }
+  .g-ctl { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 8px; }
+  .seg { display: inline-flex; background: var(--g-ctl); border-radius: 12px; padding: 3px; border: 1px solid var(--g-line); }
+  .seg button { font: inherit; font-weight: 600; border: 0; background: transparent; color: var(--g-text); padding: 8px 14px; border-radius: 9px; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--g-ctl-on); color: var(--g-ctl-on-text); }
+  .seg button:focus-visible { outline: 3px solid #3b82f6; outline-offset: 2px; }
+  .toc { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 6px 0 0; padding: 0; list-style: none; font-weight: 600; }
+  .toc a { color: var(--g-text); }
+
+  .variant { max-width: 860px; margin: 48px auto 0; scroll-margin-top: 16px; }
+  .variant h2 { font-size: 22px; margin: 0 0 4px; }
+  .variant h2 small { font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--g-dim); margin-left: 6px; }
+  .variant .why { margin: 0 0 16px; color: var(--g-dim); max-width: 72ch; }
+  .variant .why b { color: var(--g-text); font-weight: 600; }
+  .pair { display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; }
+  figure { margin: 0; }
+  figcaption { text-align: center; color: var(--g-dim); font-weight: 600; margin-top: 10px; }
+  .stripfig { margin: 22px auto 0; width: 390px; max-width: 100%; }
+
+  /* ---------- Telefon-Rahmen ---------- */
+  .phone { width: 390px; max-width: calc(100vw - 32px); height: 780px; border-radius: 48px; border: 11px solid #0d0e10;
+    overflow: hidden; position: relative; box-shadow: 0 0 0 1px #3b3e44; }
+  .phone.strip { height: auto; border-radius: 0 0 40px 40px; border-top-width: 0; }
+  .screen { position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--bg, #000); color: var(--text, #000);
+    font-family: var(--font, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif); -webkit-font-smoothing: antialiased; line-height: 1.2; }
+  .strip .screen { position: relative; inset: auto; }
+  .notch { position: absolute; top: 8px; left: 50%; width: 110px; height: 26px; margin-left: -55px; border-radius: 14px; background: #0d0e10; z-index: 99; }
+  .phone button { font: inherit; color: inherit; text-transform: inherit; letter-spacing: inherit; background: none; border: 0; margin: 0; padding: 0; cursor: default; text-align: inherit; }
+  .phone svg { display: block; flex: none; }
+  .photo { position: absolute; inset: 0; background: #2b4a86 url("../startbild.webp") center / cover no-repeat; }
+  .photo.blur { filter: blur(26px) saturate(1.25); transform: scale(1.25); }
+  .photo.low { background-position: center bottom; }
+  .layer { position: absolute; inset: 0; pointer-events: none; }
+  .content { position: relative; z-index: 1; flex: 1; min-height: 0; display: flex; flex-direction: column; padding-top: 42px; }
+  .push { margin-top: auto; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--dot, #e5484d); flex: none; display: inline-block; }
+  .tb { display: flex; }
+  .tb .tbi { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; }
+  .tb .ti svg { width: 24px; height: 24px; }
+  .tb .tl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .sico { display: inline-flex; align-items: center; justify-content: center; flex: none; }
+  .sico svg { width: 18px; height: 18px; }
+  .st { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sv { flex: none; max-width: 42%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chev svg { width: 16px; height: 16px; }
+  .b svg { width: 20px; height: 20px; }
+  .b[disabled] { opacity: .45; }
+  .gl[disabled] { opacity: 1; color: color-mix(in srgb, var(--text) 42%, transparent); }
+  .tb.ft .tbi { flex: 1 1 auto; }
+
+  /* ======================================================================
+     Glas-Grundlage für G1–G3: Tönung + Unschärfe, Lichtkante oben
+     ====================================================================== */
+  .gl { background: var(--glass); -webkit-backdrop-filter: blur(var(--gblur, 22px)) saturate(170%); backdrop-filter: blur(var(--gblur, 22px)) saturate(170%);
+    border: 1px solid var(--gline); box-shadow: inset 0 1px 0 var(--ghi), 0 10px 30px rgba(0, 0, 0, .18); }
+
+  /* ================= G1 · Glas: schwebende Kapsel ================= */
+  .phone[data-v="g1"] {
+    --font: -apple-system, "SF Pro Text", BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    --glass: rgba(255, 255, 255, .62); --gline: rgba(255, 255, 255, .7); --ghi: rgba(255, 255, 255, .8);
+    --text: #0b0d10; --dim: #4a525d; --go: rgba(22, 150, 70, .86); --go-text: #fff; --sel: rgba(10, 102, 255, .14); --accent: #0a66ff;
+    --veil: rgba(236, 241, 248, .42); --sep: rgba(0, 0, 0, .1); --scrim: rgba(0, 0, 0, .22);
+  }
+  .phone[data-v="g1"][data-m="dark"] {
+    --glass: rgba(20, 24, 32, .56); --gline: rgba(255, 255, 255, .16); --ghi: rgba(255, 255, 255, .22);
+    --text: #fff; --dim: #b9c2ce; --go: rgba(40, 200, 100, .82); --go-text: #03140a; --sel: rgba(255, 255, 255, .16); --accent: #6aa9ff;
+    --veil: rgba(0, 0, 0, .38); --sep: rgba(255, 255, 255, .12); --scrim: rgba(0, 0, 0, .4);
+  }
+  .phone[data-v="g1"] .scrim { background: linear-gradient(to top, var(--scrim), transparent 50%); }
+  .phone[data-v="g1"] .veil { background: var(--veil); }
+  .phone[data-v="g1"] .content { padding: 46px 14px 0; }
+  .phone[data-v="g1"] .sb { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 15px; border-radius: 999px; font-size: 15px; font-weight: 600; }
+  .phone[data-v="g1"] .ctl { display: grid; gap: 10px; padding-bottom: 14px; }
+  .phone[data-v="g1"] .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .phone[data-v="g1"] .b { height: 54px; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 17px; font-weight: 600; }
+  .phone[data-v="g1"] .b.go { height: 64px; background: var(--go); color: var(--go-text); font-size: 19px; font-weight: 700; border-color: rgba(255, 255, 255, .35); }
+  .phone[data-v="g1"] .tbwrap { padding: 0 24px 22px; }
+  .phone[data-v="g1"] .tb { height: 66px; border-radius: 999px; padding: 5px; }
+  .phone[data-v="g1"] .tbi { border-radius: 999px; font-size: 11px; font-weight: 600; color: var(--text); }
+  .phone[data-v="g1"] .tbi.on { background: var(--sel); color: var(--accent); }
+  .phone[data-v="g1"] h1 { font-size: 32px; font-weight: 800; letter-spacing: -0.01em; margin: 14px 4px 12px; }
+  .phone[data-v="g1"] .grp { border-radius: 22px; overflow: hidden; margin-bottom: 12px; }
+  .phone[data-v="g1"] .srow { display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 14px 0 10px; font-size: 16px; font-weight: 600; position: relative; }
+  .phone[data-v="g1"] .srow + .srow::before { content: ""; position: absolute; top: 0; left: 52px; right: 0; border-top: 1px solid var(--sep); }
+  .phone[data-v="g1"] .sico { width: 30px; height: 30px; border-radius: 9px; background: var(--c); color: #fff; }
+  .phone[data-v="g1"] .sv { color: var(--dim); font-weight: 500; font-size: 15px; }
+  .phone[data-v="g1"] .chev { color: var(--dim); }
+  .phone[data-v="g1"] .ft { height: 56px; }
+  .phone[data-v="g1"] .ft .tbi { font-size: 13px; font-weight: 650; }
+
+  /* ================= G2 · Glas: Kacheln und Kreise ================= */
+  .phone[data-v="g2"] {
+    --font: -apple-system, "SF Pro Display", BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    --glass: rgba(232, 240, 255, .55); --gline: rgba(255, 255, 255, .65); --ghi: rgba(255, 255, 255, .85); --gblur: 26px;
+    --text: #08101f; --dim: #3d4a60; --go: rgba(16, 185, 129, .82); --go-text: #fff; --ico: rgba(255, 255, 255, .7);
+    --on-bg: rgba(8, 16, 31, .88); --on-text: #fff; --veil: rgba(210, 222, 240, .45); --scrim: rgba(4, 10, 25, .32); --sw: rgba(8, 16, 31, .18);
+  }
+  .phone[data-v="g2"][data-m="dark"] {
+    --glass: rgba(10, 14, 26, .5); --gline: rgba(255, 255, 255, .14); --ghi: rgba(255, 255, 255, .2);
+    --text: #f3f6ff; --dim: #aab6cc; --go: rgba(16, 185, 129, .7); --go-text: #fff; --ico: rgba(255, 255, 255, .12);
+    --on-bg: rgba(255, 255, 255, .9); --on-text: #08101f; --veil: rgba(2, 6, 16, .5); --scrim: rgba(0, 0, 0, .5); --sw: rgba(255, 255, 255, .2);
+  }
+  .phone[data-v="g2"] .scrim { background: linear-gradient(to top, var(--scrim), transparent 60%); }
+  .phone[data-v="g2"] .veil { background: var(--veil); }
+  .phone[data-v="g2"] .content { padding: 46px 14px 0; }
+  .phone[data-v="g2"] .sb { align-self: center; display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 16px; border-radius: 999px; font-size: 15px; font-weight: 600; }
+  .phone[data-v="g2"] .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-bottom: 16px; }
+  .phone[data-v="g2"] .tile { border-radius: 28px; padding: 14px 16px; min-height: 96px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; gap: 10px; font-size: 17px; font-weight: 650; }
+  .phone[data-v="g2"] .tile .ic { width: 38px; height: 38px; border-radius: 50%; background: var(--ico); display: inline-flex; align-items: center; justify-content: center; }
+  .phone[data-v="g2"] .tile .ic svg { width: 20px; height: 20px; }
+  .phone[data-v="g2"] .tile.go { grid-column: span 2; min-height: 104px; background: var(--go); color: var(--go-text); flex-direction: row; align-items: center; font-size: 23px; font-weight: 750; border-color: rgba(255, 255, 255, .35); }
+  .phone[data-v="g2"] .tile.go .ic { width: 58px; height: 58px; background: rgba(255, 255, 255, .25); }
+  .phone[data-v="g2"] .tile.go .ic svg { width: 26px; height: 26px; }
+  .phone[data-v="g2"] .tile.wide { grid-column: span 2; min-height: 64px; flex-direction: row; align-items: center; }
+  .phone[data-v="g2"] .tile.wide .st { flex: 1; }
+  .phone[data-v="g2"] .tile[disabled] { opacity: .5; }
+  .phone[data-v="g2"] .switch { width: 52px; height: 31px; border-radius: 999px; background: var(--sw); position: relative; flex: none; }
+  .phone[data-v="g2"] .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 25px; height: 25px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .25); }
+  .phone[data-v="g2"] .tb { justify-content: center; gap: 22px; padding: 0 0 24px; }
+  .phone[data-v="g2"] .tbi { flex: none; width: 62px; height: 62px; border-radius: 50%; color: var(--text); }
+  .phone[data-v="g2"] .tbi.on { background: var(--on-bg); color: var(--on-text); }
+  .phone[data-v="g2"] h1 { font-size: 34px; font-weight: 800; letter-spacing: -0.02em; margin: 14px 6px 12px; }
+  .phone[data-v="g2"] .grp { display: grid; gap: 6px; margin-bottom: 14px; }
+  .phone[data-v="g2"] .srow { display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 16px 0 7px; border-radius: 999px; font-size: 16px; font-weight: 600; }
+  .phone[data-v="g2"] .sico { width: 32px; height: 32px; border-radius: 50%; background: var(--c); color: #fff; }
+  .phone[data-v="g2"] .sv { color: var(--dim); font-size: 15px; font-weight: 500; }
+  .phone[data-v="g2"] .chev { color: var(--dim); }
+  .phone[data-v="g2"] .ft { gap: 4px; justify-content: center; padding: 12px 6px 18px; }
+  .phone[data-v="g2"] .ft .tbi { flex: 1 1 auto; width: auto; height: 46px; padding: 0 6px; border-radius: 999px; font-size: 12px; font-weight: 650; }
+
+  /* ================= G3 · Glas: Blatt von unten ================= */
+  .phone[data-v="g3"] {
+    --font: -apple-system, "SF Pro Text", BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    --glass: rgba(250, 250, 252, .74); --gline: rgba(255, 255, 255, .8); --ghi: rgba(255, 255, 255, .9); --gblur: 30px;
+    --text: #0a0c10; --dim: #59616d; --inner: rgba(118, 118, 128, .14); --inner-on: #fff; --go: #1a8f4a; --go-text: #fff;
+    --accent: #0a66ff; --sep: rgba(60, 60, 67, .16); --sw: rgba(120, 120, 128, .28);
+  }
+  .phone[data-v="g3"][data-m="dark"] {
+    --glass: rgba(28, 28, 32, .7); --gline: rgba(255, 255, 255, .14); --ghi: rgba(255, 255, 255, .18);
+    --text: #fff; --dim: #a8b0bb; --inner: rgba(118, 118, 128, .26); --inner-on: rgba(255, 255, 255, .2); --go: #2fbf68; --go-text: #03140a;
+    --accent: #6aa9ff; --sep: rgba(255, 255, 255, .12); --sw: rgba(120, 120, 128, .4);
+  }
+  .phone[data-v="g3"] .content { padding: 46px 8px 8px; }
+  .phone[data-v="g3"] .sheet { border-radius: 36px; padding: 8px 14px 10px; display: flex; flex-direction: column; gap: 10px; }
+  .phone[data-v="g3"] .sheet.tall { flex: 1; min-height: 0; margin-top: 46px; }
+  .phone[data-v="g3"] .grab { width: 38px; height: 5px; border-radius: 3px; background: var(--dim); opacity: .45; align-self: center; margin-bottom: 2px; }
+  .phone[data-v="g3"] .shead { display: flex; align-items: center; gap: 10px; padding: 0 4px; }
+  .phone[data-v="g3"] .shead b { font-size: 21px; font-weight: 750; flex: 1; }
+  .phone[data-v="g3"] .shead .chip { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--dim); background: var(--inner); border-radius: 999px; height: 28px; padding: 0 10px; }
+  .phone[data-v="g3"] .shead .chip .dot { width: 8px; height: 8px; }
+  .phone[data-v="g3"] .segc { display: grid; grid-template-columns: 1fr 1fr; background: var(--inner); border-radius: 999px; padding: 4px; gap: 4px; }
+  .phone[data-v="g3"] .segc .b { height: 46px; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 16px; font-weight: 600; }
+  .phone[data-v="g3"] .segc .b:first-child { background: var(--inner-on); box-shadow: 0 2px 8px rgba(0, 0, 0, .12); color: var(--accent); }
+  .phone[data-v="g3"] .b.go { height: 60px; border-radius: 999px; background: var(--go); color: var(--go-text); display: flex; align-items: center; justify-content: center; gap: 9px; font-size: 19px; font-weight: 700; }
+  .phone[data-v="g3"] .trow { display: flex; align-items: center; gap: 12px; min-height: 50px; padding: 0 4px; font-size: 16px; font-weight: 600; }
+  .phone[data-v="g3"] .trow .st { white-space: normal; }
+  .phone[data-v="g3"] .trow svg { width: 22px; height: 22px; }
+  .phone[data-v="g3"] .switch { width: 52px; height: 31px; border-radius: 999px; background: var(--sw); position: relative; flex: none; }
+  .phone[data-v="g3"] .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 25px; height: 25px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .25); }
+  .phone[data-v="g3"] .tb { background: var(--inner); border-radius: 999px; padding: 4px; height: 60px; }
+  .phone[data-v="g3"] .tbi { border-radius: 999px; font-size: 11px; font-weight: 600; color: var(--dim); }
+  .phone[data-v="g3"] .tbi.on { background: var(--inner-on); color: var(--accent); box-shadow: 0 2px 8px rgba(0, 0, 0, .12); }
+  .phone[data-v="g3"] .list { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 10px; }
+  .phone[data-v="g3"] .grp { background: var(--inner); border-radius: 20px; overflow: hidden; }
+  .phone[data-v="g3"] .srow { display: flex; align-items: center; gap: 12px; height: 45px; padding: 0 12px 0 10px; font-size: 16px; font-weight: 600; position: relative; }
+  .phone[data-v="g3"] .srow + .srow::before { content: ""; position: absolute; top: 0; left: 50px; right: 0; border-top: 1px solid var(--sep); }
+  .phone[data-v="g3"] .sico { width: 28px; height: 28px; border-radius: 8px; background: var(--c); color: #fff; }
+  .phone[data-v="g3"] .sv { color: var(--dim); font-size: 15px; font-weight: 500; }
+  .phone[data-v="g3"] .chev { color: var(--dim); }
+  .phone[data-v="g3"] .ft { margin: 10px 8px 12px; }
+  .phone[data-v="g3"] .ft .tbi { font-size: 13px; font-weight: 650; }
+
+  /* ================= 4 · Avionik / Glascockpit ================= */
+  .phone[data-v="av"] {
+    --font: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+    --bg: #d7dacf; --panel: #d7dacf; --panel2: #c6cabc; --line: #8f9886; --text: #11140f; --dim: #4b5446;
+    --amber: #8a5200; --green: #0d7a35; --red: #b3261e; --key: #eceee6; --key2: #d9dcd2; --keyline: #7d8573; --dot: #b3261e;
+  }
+  .phone[data-v="av"][data-m="dark"] {
+    --bg: #0b0d0a; --panel: #0b0d0a; --panel2: #161b14; --line: #2f3b2c; --text: #e6efdd; --dim: #8d9c86;
+    --amber: #ffb22e; --green: #46f08a; --red: #ff5c4d; --key: #1d241b; --key2: #141a13; --keyline: #3d4a39; --dot: #ff5c4d;
+  }
+  .phone[data-v="av"] .screen { text-transform: uppercase; letter-spacing: .02em; }
+  .phone[data-v="av"] .hud span { position: absolute; width: 26px; height: 26px; border: 2.5px solid var(--amber); opacity: .85; }
+  .phone[data-v="av"] .hud .c1 { top: 92px; left: 22px; border-right: 0; border-bottom: 0; }
+  .phone[data-v="av"] .hud .c2 { top: 92px; right: 22px; border-left: 0; border-bottom: 0; }
+  .phone[data-v="av"] .hud .c3 { top: 330px; left: 22px; border-right: 0; border-top: 0; }
+  .phone[data-v="av"] .hud .c4 { top: 330px; right: 22px; border-left: 0; border-top: 0; }
+  .phone[data-v="av"] .hud .x { top: 214px; left: 50%; margin-left: -9px; width: 18px; height: 18px; border: 0;
+    background: linear-gradient(var(--amber), var(--amber)) center / 2px 100% no-repeat, linear-gradient(var(--amber), var(--amber)) center / 100% 2px no-repeat; }
+  .phone[data-v="av"] .content { padding-top: 40px; }
+  .phone[data-v="av"] .sb { display: flex; align-items: center; gap: 9px; height: 32px; padding: 0 14px; background: var(--panel); border-bottom: 1px solid var(--line); font-size: 13px; font-weight: 700; color: var(--red); }
+  .phone[data-v="av"] .sb .dot { border-radius: 2px; width: 9px; height: 9px; }
+  .phone[data-v="av"] .sb .r { margin-left: auto; color: var(--dim); font-weight: 500; }
+  .phone[data-v="av"] .panel { margin-top: auto; background: var(--panel); border-top: 2px solid var(--amber); padding: 10px 12px 12px; display: grid; gap: 8px; }
+  .phone[data-v="av"] .lab { font-size: 11px; color: var(--dim); letter-spacing: .12em; display: flex; gap: 8px; align-items: center; }
+  .phone[data-v="av"] .lab::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+  .phone[data-v="av"] .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .phone[data-v="av"] .b { position: relative; height: 54px; border: 1px solid var(--keyline); border-radius: 6px; background: linear-gradient(var(--key), var(--key2));
+    box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .25), 0 1px 0 rgba(255, 255, 255, .06); display: flex; align-items: center; padding: 0 12px 0 30px; font-size: 14px; font-weight: 700; }
+  .phone[data-v="av"] .b::before { content: ""; position: absolute; left: 11px; top: 50%; margin-top: -8px; width: 7px; height: 16px; border-radius: 2px; background: var(--line); }
+  .phone[data-v="av"] .b.go { height: 62px; border-color: var(--green); color: var(--green); font-size: 16px; }
+  .phone[data-v="av"] .b.go::before { background: var(--green); }
+  .phone[data-v="av"] .b.arm::before { background: var(--amber); opacity: .5; }
+  .phone[data-v="av"] .b .k { margin-left: auto; font-size: 11px; color: var(--dim); font-weight: 500; }
+  .phone[data-v="av"] .tb { background: var(--panel2); border-top: 1px solid var(--line); height: 62px; }
+  .phone[data-v="av"] .tbi { font-size: 10.5px; font-weight: 700; letter-spacing: .06em; color: var(--dim); position: relative; }
+  .phone[data-v="av"] .tbi + .tbi { border-left: 1px solid var(--line); }
+  .phone[data-v="av"] .tbi .ti svg { width: 20px; height: 20px; }
+  .phone[data-v="av"] .tbi.on { color: var(--amber); background: var(--panel); }
+  .phone[data-v="av"] .tbi.on::before { content: ""; position: absolute; top: -1px; left: 0; right: 0; height: 3px; background: var(--amber); }
+  .phone[data-v="av"] .scr { flex: 1; min-height: 0; padding: 12px 12px 0; background: var(--panel); }
+  .phone[data-v="av"] h1 { font-size: 17px; font-weight: 700; margin: 0 2px 12px; color: var(--amber); letter-spacing: .08em; }
+  .phone[data-v="av"] h1 i { display: inline-block; width: 10px; height: 17px; background: var(--amber); vertical-align: -3px; margin-left: 4px; font-style: normal; }
+  .phone[data-v="av"] .grp { border-top: 1px dashed var(--line); padding: 4px 0; }
+  .phone[data-v="av"] .grp:last-child { border-bottom: 1px dashed var(--line); }
+  .phone[data-v="av"] .srow { display: flex; align-items: center; gap: 9px; height: 44px; padding: 0 6px; font-size: 13.5px; font-weight: 600; border-radius: 4px; }
+  .phone[data-v="av"] .srow .n { color: var(--dim); font-weight: 500; width: 20px; }
+  .phone[data-v="av"] .srow .sico { width: 18px; height: 18px; color: var(--c); }
+  .phone[data-v="av"] .srow .st { flex: 0 1 auto; }
+  .phone[data-v="av"] .srow .lead { flex: 1; min-width: 8px; height: 1px; border-bottom: 2px dotted var(--line); margin: 0 2px; align-self: center; margin-top: 6px; }
+  .phone[data-v="av"] .srow .sv { color: var(--amber); font-size: 12px; max-width: 38%; }
+  .phone[data-v="av"] .srow .chev { color: var(--dim); }
+  .phone[data-v="av"] .srow.cur { background: var(--amber); color: var(--panel); }
+  .phone[data-v="av"] .srow.cur .n, .phone[data-v="av"] .srow.cur .sv, .phone[data-v="av"] .srow.cur .chev, .phone[data-v="av"] .srow.cur .sico { color: var(--panel); }
+  .phone[data-v="av"] .srow.cur .lead { border-color: var(--panel); opacity: .5; }
+  .phone[data-v="av"] .ft .tbi { font-size: 11px; letter-spacing: .02em; }
+  .phone[data-v="av"] .ft .tbi.menu { color: var(--text); }
+
+  /* ================= 5 · Swiss / typografisch ================= */
+  .phone[data-v="sw"] {
+    --font: "Helvetica Neue", Helvetica, Arial, "Segoe UI", sans-serif;
+    --bg: #fff; --paper: #fff; --ink: #000; --text: #000; --dim: #6a6a6a; --red: #e30613; --rule: #000; --dot: #e30613;
+  }
+  .phone[data-v="sw"][data-m="dark"] { --bg: #0a0a0a; --paper: #0a0a0a; --ink: #fff; --text: #fff; --dim: #9b9b9b; --red: #ff2a2a; --rule: #fff; --dot: #ff2a2a; }
+  .phone[data-v="sw"] .content { padding-top: 0; }
+  .phone[data-v="sw"] .panel { margin-top: auto; background: var(--paper); padding: 14px 16px 0; display: grid; gap: 0; }
+  .phone[data-v="sw"] .sb { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; letter-spacing: .01em; padding-bottom: 10px; border-bottom: 1px solid var(--rule); }
+  .phone[data-v="sw"] .sb .dot { border-radius: 0; width: 9px; height: 9px; }
+  .phone[data-v="sw"] .sb .r { margin-left: auto; color: var(--dim); font-weight: 500; }
+  .phone[data-v="sw"] .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin-top: 14px; }
+  .phone[data-v="sw"] .b { height: 54px; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; font-size: 17px; font-weight: 700; }
+  .phone[data-v="sw"] .b.pri { background: var(--ink); color: var(--paper); }
+  .phone[data-v="sw"] .b.out { box-shadow: inset 0 0 0 2px var(--ink); }
+  .phone[data-v="sw"] .b.go { height: 84px; margin-top: 8px; background: var(--red); color: #fff; align-items: flex-end; padding-bottom: 12px; font-size: 28px; letter-spacing: -0.02em; }
+  .phone[data-v="sw"] .b.go span:last-child { font-size: 30px; line-height: 1; }
+  .phone[data-v="sw"] .b.txt { height: 54px; padding: 0 2px; border-bottom: 1px solid var(--rule); }
+  .phone[data-v="sw"] .b.txt span:last-child { font-size: 24px; font-weight: 400; }
+  .phone[data-v="sw"] .tb { background: var(--paper); padding: 0 16px 14px; gap: 8px; }
+  .phone[data-v="sw"] .tbi { align-items: flex-start; justify-content: flex-start; padding-top: 12px; height: 54px; font-size: 14px; font-weight: 700; color: var(--dim); border-top: 4px solid transparent; }
+  .phone[data-v="sw"] .tbi.on { color: var(--ink); border-top-color: var(--red); }
+  .phone[data-v="sw"] .scr { flex: 1; min-height: 0; padding: 14px 16px 0; background: var(--paper); }
+  .phone[data-v="sw"] .scr .sb { margin-bottom: 18px; }
+  .phone[data-v="sw"] h1 { font-size: 42px; font-weight: 700; letter-spacing: -0.035em; line-height: 1; margin: 0 0 16px; }
+  .phone[data-v="sw"] .grp { border-top: 3px solid var(--rule); margin-bottom: 0; }
+  .phone[data-v="sw"] .grp:last-child { border-bottom: 3px solid var(--rule); }
+  .phone[data-v="sw"] .srow { display: flex; align-items: center; gap: 10px; height: 45px; font-size: 16px; font-weight: 500; }
+  .phone[data-v="sw"] .srow + .srow { border-top: 1px solid color-mix(in srgb, var(--rule) 35%, transparent); }
+  .phone[data-v="sw"] .srow .n { width: 26px; color: var(--red); font-weight: 700; font-size: 13px; font-variant-numeric: tabular-nums; }
+  .phone[data-v="sw"] .srow .sv { color: var(--dim); font-size: 14px; }
+  .phone[data-v="sw"] .srow .chev { font-size: 18px; }
+  .phone[data-v="sw"] .ft { padding: 0 10px 12px; gap: 4px; }
+  .phone[data-v="sw"] .ft .tbi { font-size: 13px; height: 48px; padding-top: 10px; }
+
+  /* ================= 6 · Material You ================= */
+  .phone[data-v="md"] {
+    --font: Roboto, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+    --bg: #f8f9ff; --surface: #f8f9ff; --sc: #eceef4; --sch: #e2e2e9; --text: #191c20; --on-var: #44474e; --primary: #3d5f90; --on-primary: #fff;
+    --sec-c: #d7e3f8; --on-sec-c: #101c2b; --tc: #b5f1c4; --on-tc: #00210f; --outline: #74777f; --dot: #ba1a1a;
+  }
+  .phone[data-v="md"][data-m="dark"] {
+    --bg: #111318; --surface: #111318; --sc: #1d2024; --sch: #282a2f; --text: #e2e2e9; --on-var: #c4c6d0; --primary: #a7c8ff; --on-primary: #03305f;
+    --sec-c: #3c4858; --on-sec-c: #d7e3f8; --tc: #1d5234; --on-tc: #b5f1c4; --outline: #8e9099; --dot: #ffb4ab;
+  }
+  .phone[data-v="md"] .scrim { background: linear-gradient(to top, rgba(0, 0, 0, .35), transparent 55%); }
+  .phone[data-v="md"] .content { padding: 46px 0 0; }
+  .phone[data-v="md"] .chip { align-self: flex-start; margin-left: 16px; display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px 0 12px; border-radius: 8px;
+    background: var(--sc); color: var(--text); font-size: 14px; font-weight: 500; box-shadow: 0 1px 3px rgba(0, 0, 0, .2); }
+  .phone[data-v="md"] .chip .dot { width: 8px; height: 8px; }
+  .phone[data-v="md"] .fab { align-self: flex-end; margin: auto 16px 14px 0; height: 64px; padding: 0 24px 0 20px; border-radius: 18px; background: var(--tc); color: var(--on-tc);
+    display: flex; align-items: center; gap: 12px; font-size: 18px; font-weight: 500; box-shadow: 0 4px 10px rgba(0, 0, 0, .25); }
+  .phone[data-v="md"] .fab svg { width: 24px; height: 24px; }
+  .phone[data-v="md"] .card { margin: 0 12px 12px; background: var(--surface); border-radius: 28px; padding: 18px 16px 8px; display: grid; gap: 6px; }
+  .phone[data-v="md"] .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .phone[data-v="md"] .b { height: 48px; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; font-weight: 500; letter-spacing: .01em; }
+  .phone[data-v="md"] .b svg { width: 18px; height: 18px; }
+  .phone[data-v="md"] .b.tonal { background: var(--sec-c); color: var(--on-sec-c); }
+  .phone[data-v="md"] .b.outl { box-shadow: inset 0 0 0 1px var(--outline); color: var(--primary); }
+  .phone[data-v="md"] .li { display: flex; align-items: center; gap: 16px; min-height: 60px; padding: 4px 2px; font-size: 16px; }
+  .phone[data-v="md"] .li .lic { color: var(--on-var); }
+  .phone[data-v="md"] .li .lic svg { width: 24px; height: 24px; }
+  .phone[data-v="md"] .li .st { white-space: normal; }
+  .phone[data-v="md"] .m3sw { width: 52px; height: 32px; border-radius: 999px; box-shadow: inset 0 0 0 2px var(--outline); background: var(--sch); position: relative; flex: none; }
+  .phone[data-v="md"] .m3sw::after { content: ""; position: absolute; top: 8px; left: 8px; width: 16px; height: 16px; border-radius: 50%; background: var(--outline); }
+  .phone[data-v="md"] .tb { background: var(--sc); height: 80px; padding: 12px 0 14px; }
+  .phone[data-v="md"] .tbi { gap: 4px; font-size: 12px; font-weight: 500; color: var(--on-var); }
+  .phone[data-v="md"] .tbi .ti { width: 64px; height: 32px; border-radius: 999px; display: flex; align-items: center; justify-content: center; }
+  .phone[data-v="md"] .tbi.on { color: var(--text); font-weight: 700; }
+  .phone[data-v="md"] .tbi.on .ti { background: var(--sec-c); color: var(--on-sec-c); }
+  .phone[data-v="md"] .scr { flex: 1; min-height: 0; background: var(--surface); padding: 0 0 0; }
+  .phone[data-v="md"] .appbar { display: flex; align-items: center; justify-content: space-between; padding: 8px 16px 0; }
+  .phone[data-v="md"] .appbar .chip { margin: 0; box-shadow: none; background: var(--sc); }
+  .phone[data-v="md"] h1 { font-size: 30px; font-weight: 400; margin: 14px 16px 6px; }
+  .phone[data-v="md"] .grp + .grp { border-top: 1px solid var(--sch); }
+  .phone[data-v="md"] .srow { display: flex; align-items: center; gap: 16px; min-height: 53px; padding: 4px 18px 4px 16px; }
+  .phone[data-v="md"] .srow .sico { width: 40px; height: 40px; border-radius: 50%; background: color-mix(in srgb, var(--c) 20%, var(--surface)); color: color-mix(in srgb, var(--c) 80%, var(--text)); }
+  .phone[data-v="md"] .srow .sico svg { width: 20px; height: 20px; }
+  .phone[data-v="md"] .srow .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .phone[data-v="md"] .srow .st { font-size: 16px; }
+  .phone[data-v="md"] .srow .sv { max-width: 100%; font-size: 14px; color: var(--on-var); }
+  .phone[data-v="md"] .srow .chev { display: none; }
+  .phone[data-v="md"] .ft { height: 64px; padding: 8px 2px 10px; }
+  .phone[data-v="md"] .ft .tbi { font-size: 13px; }
+  .phone[data-v="md"] .ft .tbi .tl { height: 32px; display: flex; align-items: center; padding: 0 9px; border-radius: 999px; }
+  .phone[data-v="md"] .ft .tbi.on .tl { background: var(--sec-c); color: var(--on-sec-c); }
+
+  /* ================= 7 · Neo-Brutalismus ================= */
+  .phone[data-v="nb"] {
+    --font: "Arial Black", "Segoe UI Black", "Helvetica Neue", system-ui, sans-serif;
+    --bg: #fff4d6; --ink: #000; --text: #000; --card: #fff; --y: #ffd400; --pink: #ff5ea8; --lime: #a6ff3d; --sh: #000; --dimbg: #dcdcdc; --dot: #000;
+  }
+  .phone[data-v="nb"][data-m="dark"] { --bg: #121212; --ink: #f4f4f4; --text: #f4f4f4; --card: #1f1f1f; --sh: #ffd400; --dimbg: #3a3a3a; }
+  .phone[data-v="nb"] .screen { font-weight: 900; }
+  .phone[data-v="nb"] .content { padding: 48px 16px 0; }
+  .phone[data-v="nb"] .sb { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 12px; background: var(--pink); color: #000;
+    border: 3px solid #000; box-shadow: 4px 4px 0 #000; transform: rotate(-3deg); font-size: 14px; text-transform: uppercase; margin-left: 4px; }
+  .phone[data-v="nb"] .sb .dot { background: #000; border-radius: 0; }
+  .phone[data-v="nb"] .ctl { margin-top: auto; display: grid; gap: 14px; padding: 0 6px 20px 0; }
+  .phone[data-v="nb"] .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .phone[data-v="nb"] .b { height: 56px; border: 3px solid var(--ink); background: var(--card); box-shadow: 5px 5px 0 var(--sh); display: flex; align-items: center; justify-content: center; gap: 8px;
+    font-size: 15px; text-transform: uppercase; letter-spacing: .01em; }
+  .phone[data-v="nb"] .b[disabled] { opacity: 1; background: repeating-linear-gradient(-45deg, var(--dimbg) 0 6px, var(--card) 6px 12px); color: color-mix(in srgb, var(--text) 50%, transparent); box-shadow: none; }
+  .phone[data-v="nb"] .b.go { height: 76px; background: var(--lime); color: #000; font-size: 24px; justify-content: space-between; padding: 0 18px; border-color: #000; }
+  .phone[data-v="nb"] .b.go span:last-child { font-size: 30px; }
+  .phone[data-v="nb"] .b.arm { background: var(--y); color: #000; border-color: #000; font-size: 13.5px; }
+  .phone[data-v="nb"] .tb { background: var(--card); border-top: 3px solid var(--ink); height: 70px; }
+  .phone[data-v="nb"] .tbi { font-size: 10.5px; text-transform: uppercase; gap: 4px; }
+  .phone[data-v="nb"] .tbi + .tbi { border-left: 3px solid var(--ink); }
+  .phone[data-v="nb"] .tbi .ti svg { stroke-width: 2.8; }
+  .phone[data-v="nb"] .tbi.on { background: var(--y); color: #000; }
+  .phone[data-v="nb"] .scr { flex: 1; min-height: 0; padding: 0 16px; background: var(--bg) radial-gradient(color-mix(in srgb, var(--ink) 22%, transparent) 1.2px, transparent 1.4px) 0 0 / 16px 16px; }
+  .phone[data-v="nb"] .scr .sb { margin: 4px 0 16px 4px; }
+  .phone[data-v="nb"] h1 { display: inline-block; font-size: 28px; text-transform: uppercase; margin: 0 0 16px; padding: 4px 12px; background: var(--ink); color: var(--bg); transform: rotate(-1deg); }
+  .phone[data-v="nb"][data-m="dark"] h1 { background: var(--y); color: #000; }
+  .phone[data-v="nb"] .grp { background: var(--card); border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--sh); margin: 0 6px 14px 0; }
+  .phone[data-v="nb"] .srow { display: flex; align-items: center; gap: 11px; height: 44px; padding: 0 12px 0 8px; font-size: 13px; text-transform: uppercase; }
+  .phone[data-v="nb"] .srow + .srow { border-top: 3px solid var(--ink); }
+  .phone[data-v="nb"] .sico { width: 28px; height: 28px; background: var(--c); color: #fff; border: 2px solid #000; }
+  .phone[data-v="nb"] .sico svg { stroke-width: 2.8; }
+  .phone[data-v="nb"] .sv { font-size: 11px; background: var(--y); color: #000; padding: 2px 6px; border: 2px solid #000; }
+  .phone[data-v="nb"] .chev svg { stroke-width: 3.5; }
+  .phone[data-v="nb"] .ft { height: 58px; }
+  .phone[data-v="nb"] .ft .tbi { font-size: 10.5px; letter-spacing: -0.02em; }
+
+  /* ================= 8 · Topo / Outdoor ================= */
+  .phone[data-v="tp"] {
+    --font: system-ui, -apple-system, "Segoe UI", sans-serif; --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --bg: #f3ecda; --paper: #f3ecda; --paper2: #e8ddc2; --text: #2b2a22; --dim: #6b6553; --forest: #2f5a3a; --on-forest: #f3ecda; --ochre: #c9781e; --on-ochre: #fff;
+    --line: #b9a97f; --dot: #b8461e;
+    --topo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cg fill='none' stroke='%23a28a55' stroke-opacity='.28' stroke-width='1.2'%3E%3Cpath d='M-10 60c40-30 80 20 120-5s80-40 140 0'/%3E%3Cpath d='M-10 80c40-25 80 25 120 0s80-35 140 5'/%3E%3Cpath d='M-10 100c45-20 80 30 125 5s80-30 135 10'/%3E%3Cellipse cx='170' cy='175' rx='42' ry='26'/%3E%3Cellipse cx='170' cy='175' rx='27' ry='15'/%3E%3Cellipse cx='170' cy='175' rx='12' ry='6'/%3E%3Cpath d='M-10 200c30-20 60-10 80 10s40 30 60 40'/%3E%3Cpath d='M-10 222c30-18 55-8 75 10'/%3E%3C/g%3E%3C/svg%3E");
+  }
+  .phone[data-v="tp"][data-m="dark"] {
+    --bg: #171d17; --paper: #1b221b; --paper2: #252e24; --text: #ece4cf; --dim: #a9a28a; --forest: #8fcf98; --on-forest: #0f1a11; --ochre: #f0a040; --on-ochre: #1d1206;
+    --line: #435040; --dot: #ff7a52;
+    --topo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cg fill='none' stroke='%23cfe0b8' stroke-opacity='.09' stroke-width='1.2'%3E%3Cpath d='M-10 60c40-30 80 20 120-5s80-40 140 0'/%3E%3Cpath d='M-10 80c40-25 80 25 120 0s80-35 140 5'/%3E%3Cpath d='M-10 100c45-20 80 30 125 5s80-30 135 10'/%3E%3Cellipse cx='170' cy='175' rx='42' ry='26'/%3E%3Cellipse cx='170' cy='175' rx='27' ry='15'/%3E%3Cellipse cx='170' cy='175' rx='12' ry='6'/%3E%3Cpath d='M-10 200c30-20 60-10 80 10s40 30 60 40'/%3E%3Cpath d='M-10 222c30-18 55-8 75 10'/%3E%3C/g%3E%3C/svg%3E");
+  }
+  .phone[data-v="tp"] .content { padding: 48px 12px 0; }
+  .phone[data-v="tp"] .tag { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px 0 22px; background: var(--paper);
+    clip-path: polygon(12px 0, 100% 0, 100% 100%, 12px 100%, 0 50%); font-size: 15px; font-weight: 650; position: relative; }
+  .phone[data-v="tp"] .tag::before { content: ""; position: absolute; left: 9px; top: 50%; margin-top: -3px; width: 6px; height: 6px; border-radius: 50%; background: var(--dim); }
+  .phone[data-v="tp"] .card { margin-top: auto; margin-bottom: 12px; background: var(--paper) var(--topo); border-radius: 18px; padding: 18px 16px 16px; position: relative;
+    outline: 1.5px dashed var(--line); outline-offset: -7px; display: grid; gap: 10px; box-shadow: 0 10px 30px rgba(0, 0, 0, .3); }
+  .phone[data-v="tp"] .card .rose { position: absolute; top: -22px; right: 18px; width: 46px; height: 46px; border-radius: 50%; background: var(--paper); box-shadow: 0 0 0 1.5px var(--line); display: flex; align-items: center; justify-content: center; color: var(--dot); }
+  .phone[data-v="tp"] .card .rose svg { width: 30px; height: 30px; }
+  .phone[data-v="tp"] .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .phone[data-v="tp"] .b { height: 52px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; font-weight: 650; }
+  .phone[data-v="tp"] .b.fo { background: var(--forest); color: var(--on-forest); }
+  .phone[data-v="tp"] .b.da { border: 1.5px dashed var(--dim); }
+  .phone[data-v="tp"] .b.go { height: 62px; background: var(--ochre); color: var(--on-ochre); font-size: 19px; font-weight: 750; box-shadow: 0 3px 0 color-mix(in srgb, var(--ochre) 60%, #000); }
+  .phone[data-v="tp"] .b.lk { height: 44px; color: var(--forest); text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 5px; text-decoration-thickness: 2px; }
+  .phone[data-v="tp"] .tb { background: var(--paper2) var(--topo); border-top: 3px double var(--line); height: 70px; }
+  .phone[data-v="tp"] .tbi { font-family: var(--serif); font-size: 12.5px; font-style: italic; color: var(--dim); gap: 2px; }
+  .phone[data-v="tp"] .tbi .ti { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+  .phone[data-v="tp"] .tbi.on { color: var(--text); font-weight: 700; }
+  .phone[data-v="tp"] .tbi.on .ti { color: var(--ochre); box-shadow: inset 0 0 0 2px var(--ochre); outline: 1.5px dashed var(--ochre); outline-offset: 2px; }
+  .phone[data-v="tp"] .scr { flex: 1; min-height: 0; background: var(--paper) var(--topo); padding: 8px 18px 0; }
+  .phone[data-v="tp"] .scr .tag { background: var(--paper2); margin-bottom: 10px; }
+  .phone[data-v="tp"] h1 { font-family: var(--serif); font-size: 34px; font-weight: 700; margin: 0 0 2px; }
+  .phone[data-v="tp"] .ridge { width: 140px; height: 14px; color: var(--ochre); margin-bottom: 8px; }
+  .phone[data-v="tp"] .grp { border-bottom: 1.5px dashed var(--line); padding: 4px 0; }
+  .phone[data-v="tp"] .srow { display: flex; align-items: center; gap: 12px; height: 46px; font-size: 16px; font-weight: 600; }
+  .phone[data-v="tp"] .sico { width: 32px; height: 32px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--c); color: var(--c); }
+  .phone[data-v="tp"][data-m="dark"] .sico { color: color-mix(in srgb, var(--c) 60%, #fff); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--c) 60%, #fff); }
+  .phone[data-v="tp"] .sv { font-family: var(--serif); font-style: italic; color: var(--dim); font-size: 15px; font-weight: 400; }
+  .phone[data-v="tp"] .chev { color: var(--dim); }
+  .phone[data-v="tp"] .ft { height: 54px; }
+  .phone[data-v="tp"] .ft .tbi { font-size: 14px; }
+  .phone[data-v="tp"] .ft .tbi.on { color: var(--ochre); text-decoration: underline; text-decoration-style: dashed; text-underline-offset: 6px; }
+
+  /* ================= 9 · Zifferblatt / Mittelknopf ================= */
+  .phone[data-v="dl"] {
+    --font: system-ui, -apple-system, "Segoe UI", sans-serif;
+    --bg: #f3f6fb; --card: #ffffff; --card-a: rgba(255, 255, 255, .86); --line: #d7deea; --text: #0b1530; --dim: #56627d; --acc: #1d4ed8; --on-acc: #fff;
+    --go1: #34d27a; --go2: #12894a; --ring: rgba(255, 255, 255, .9); --tick: rgba(255, 255, 255, .85); --fade: rgba(243, 246, 251, .96);
+  }
+  .phone[data-v="dl"][data-m="dark"] {
+    --bg: #0a1020; --card: #131b30; --card-a: rgba(19, 27, 48, .86); --line: #26324f; --text: #eef3ff; --dim: #9aa7c4; --acc: #3ee0d0; --on-acc: #04201d;
+    --go1: #36e68e; --go2: #0f9a57; --ring: rgba(10, 16, 32, .9); --tick: rgba(62, 224, 208, .7); --fade: rgba(10, 16, 32, .96);
+  }
+  .phone[data-v="dl"] .fade { background: linear-gradient(to top, var(--fade) 0, var(--fade) 26%, transparent 62%); }
+  .phone[data-v="dl"] .content { padding: 46px 0 0; }
+  .phone[data-v="dl"] .sb { align-self: center; display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 16px; border-radius: 999px; background: var(--card-a); font-size: 15px; font-weight: 600; }
+  .phone[data-v="dl"] .dial { margin-top: auto; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 14px; }
+  .phone[data-v="dl"] .side { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; font-weight: 650; }
+  .phone[data-v="dl"] .side .b { width: 64px; height: 64px; border-radius: 50%; background: var(--card); box-shadow: 0 0 0 1px var(--line), 0 6px 16px rgba(0, 0, 0, .15); display: flex; align-items: center; justify-content: center; color: var(--acc); }
+  .phone[data-v="dl"] .side .b svg { width: 26px; height: 26px; }
+  .phone[data-v="dl"] .side.off { opacity: .45; }
+  .phone[data-v="dl"] .ring { position: relative; width: 196px; height: 196px; }
+  .phone[data-v="dl"] .ring > svg { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--tick); }
+  .phone[data-v="dl"] .ring .b { position: absolute; inset: 22px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, var(--go1), var(--go2)); color: #fff;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; font-size: 19px; font-weight: 750; line-height: 1.1;
+    box-shadow: 0 0 0 5px var(--ring), 0 10px 30px rgba(0, 0, 0, .3); }
+  .phone[data-v="dl"] .ring .b svg { width: 30px; height: 30px; }
+  .phone[data-v="dl"] .b.arm { align-self: center; margin: 16px 0 16px; height: 50px; padding: 0 20px; border-radius: 999px; background: var(--card); box-shadow: 0 0 0 1px var(--line);
+    display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 650; }
+  .phone[data-v="dl"] .b.arm svg { color: var(--acc); }
+  .phone[data-v="dl"] .tb { background: var(--card); border-radius: 26px 26px 0 0; height: 78px; box-shadow: 0 -1px 0 var(--line); align-items: flex-end; padding-bottom: 14px; }
+  .phone[data-v="dl"] .tbi { font-size: 12px; font-weight: 600; color: var(--dim); }
+  .phone[data-v="dl"] .tbi.on { color: var(--acc); }
+  .phone[data-v="dl"] .tbi.mid { align-self: flex-start; }
+  .phone[data-v="dl"] .tbi.mid .ti { width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-top: -26px;
+    background: var(--card); color: var(--dim); box-shadow: 0 0 0 5px var(--bg), 0 0 0 6px var(--line); }
+  .phone[data-v="dl"] .tbi.mid.on .ti { background: var(--acc); color: var(--on-acc); box-shadow: 0 0 0 5px var(--bg); }
+  .phone[data-v="dl"] .tbi.mid .ti svg { width: 28px; height: 28px; }
+  .phone[data-v="dl"] .scr { flex: 1; min-height: 0; padding: 0 14px; background: var(--bg); }
+  .phone[data-v="dl"] .scr .sb { display: flex; width: max-content; margin: 0 auto 6px; background: var(--card); }
+  .phone[data-v="dl"] h1 { font-size: 30px; font-weight: 800; letter-spacing: -0.02em; margin: 8px 4px 12px; }
+  .phone[data-v="dl"] .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+  .phone[data-v="dl"] .tile { background: var(--card); border-radius: 20px; padding: 11px 12px; min-height: 92px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 0 0 1px var(--line); }
+  .phone[data-v="dl"] .tile .sico { width: 34px; height: 34px; border-radius: 11px; background: var(--c); color: #fff; }
+  .phone[data-v="dl"] .tile .st { white-space: normal; font-size: 15px; font-weight: 700; line-height: 1.15; }
+  .phone[data-v="dl"] .tile .sv { font-size: 12.5px; color: var(--dim); max-width: 100%; }
+  .phone[data-v="dl"] .tile.wide { grid-column: span 2; min-height: 0; flex-direction: row; align-items: center; padding: 8px 12px; }
+  .phone[data-v="dl"] .tile.wide .sico { width: 30px; height: 30px; }
+  .phone[data-v="dl"] .ft { height: 58px; align-items: center; padding: 0 6px; border-radius: 0; }
+  .phone[data-v="dl"] .ft .tbi { font-size: 13px; }
+  .phone[data-v="dl"] .ft .tbi .tl { height: 34px; display: flex; align-items: center; padding: 0 9px; border-radius: 999px; }
+  .phone[data-v="dl"] .ft .tbi.on .tl { background: var(--acc); color: var(--on-acc); }
+
+  /* ================= 10 · Retro 70er ================= */
+  .phone[data-v="rt"] {
+    --font: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Segoe UI", system-ui, sans-serif;
+    --bg: #fbefd9; --cream: #fbefd9; --cream2: #f2dfbb; --text: #3a2210; --dim: #7d5a3c; --o: #e8641e; --m: #efaa22; --r: #c8401b; --t: #2f7f78; --br: #6b3a1c;
+    --off: #e6d3ae; --dot: #c8401b;
+  }
+  .phone[data-v="rt"][data-m="dark"] { --bg: #24170f; --cream: #24170f; --cream2: #34241a; --text: #fbefd9; --dim: #cdb08d; --t: #57b8ad; --br: #e9c89b; --off: #46342a; --dot: #ff7a4a; }
+  .phone[data-v="rt"] .screen { font-weight: 700; }
+  .phone[data-v="rt"] .content { padding: 48px 0 0; }
+  .phone[data-v="rt"] .badge { align-self: flex-start; margin-left: 16px; display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 16px; border-radius: 999px;
+    background: var(--cream); border: 2.5px solid var(--br); font-size: 15px; }
+  .phone[data-v="rt"] .panel { margin-top: auto; position: relative; background: var(--cream); border-radius: 34px 34px 0 0; padding: 26px 16px 0; display: grid; gap: 12px; }
+  .phone[data-v="rt"] .stripes { position: absolute; left: 0; right: 0; top: -30px; height: 30px; overflow: hidden; }
+  .phone[data-v="rt"] .stripes i { display: block; height: 8px; margin-bottom: 2px; }
+  .phone[data-v="rt"] .sun { position: absolute; right: 22px; top: -66px; width: 92px; height: 46px; overflow: hidden; }
+  .phone[data-v="rt"] .sun i { position: absolute; left: 50%; bottom: -46px; border-radius: 50%; transform: translateX(-50%); }
+  .phone[data-v="rt"] .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .phone[data-v="rt"] .b { height: 54px; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 17px; }
+  .phone[data-v="rt"] .b.mu { background: var(--m); color: #3a2210; box-shadow: 0 4px 0 #b97c0d; }
+  .phone[data-v="rt"] .b.of { background: var(--off); color: var(--dim); opacity: 1; }
+  .phone[data-v="rt"] .b.go { height: 66px; background: var(--o); color: #fff; font-size: 21px; box-shadow: 0 5px 0 var(--r); }
+  .phone[data-v="rt"] .b.te { border: 2.5px solid var(--t); color: var(--t); height: 50px; font-size: 16px; }
+  .phone[data-v="rt"] .tb { background: var(--cream); height: 76px; margin-top: 4px; border-top: 2px solid var(--cream2); }
+  .phone[data-v="rt"] .tbi { font-size: 12px; color: var(--dim); gap: 2px; }
+  .phone[data-v="rt"] .tbi .ti { width: 44px; height: 38px; border-radius: 999px; display: flex; align-items: center; justify-content: center; }
+  .phone[data-v="rt"] .tbi.on { color: var(--o); }
+  .phone[data-v="rt"] .tbi.on .ti { background: var(--o); color: #fff; }
+  .phone[data-v="rt"] .scr { flex: 1; min-height: 0; background: var(--cream); padding: 0 16px; }
+  .phone[data-v="rt"] .scr .badge { margin: 0 0 12px; border-color: var(--cream2); background: var(--cream2); }
+  .phone[data-v="rt"] h1 { font-size: 34px; font-weight: 800; color: var(--br); margin: 0 4px 6px; letter-spacing: -0.01em; }
+  .phone[data-v="rt"] .hst { display: flex; gap: 4px; margin: 0 4px 16px; }
+  .phone[data-v="rt"] .hst i { height: 6px; border-radius: 3px; }
+  .phone[data-v="rt"] .grp { background: var(--cream2); border-radius: 22px; overflow: hidden; margin-bottom: 11px; }
+  .phone[data-v="rt"] .srow { display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 14px 0 10px; font-size: 16px; position: relative; }
+  .phone[data-v="rt"] .srow + .srow::before { content: ""; position: absolute; top: 0; left: 52px; right: 14px; border-top: 2px dotted color-mix(in srgb, var(--dim) 45%, transparent); }
+  .phone[data-v="rt"] .sico { width: 32px; height: 32px; border-radius: 12px; background: var(--c); color: #fff; }
+  .phone[data-v="rt"] .sv { color: var(--dim); font-size: 14px; }
+  .phone[data-v="rt"] .chev { color: var(--o); }
+  .phone[data-v="rt"] .ft { height: 58px; margin-top: 0; padding: 0 4px; }
+  .phone[data-v="rt"] .ft .tbi .tl { height: 34px; display: flex; align-items: center; padding: 0 9px; border-radius: 999px; font-size: 13px; }
+  .phone[data-v="rt"] .ft .tbi.on .tl { background: var(--o); color: #fff; }
+</style>
+</head>
+<body>
+<header class="g-head">
+  <h1>Startseite: 10 Entwürfe</h1>
+  <p>Je Entwurf: Startseite, Einstellungen (oberste Ebene) und darunter die Reiterleiste im Flug, die den gleichen Stil übernehmen müsste. Das Aletsch-Foto bleibt überall der Hintergrund. G1–G3 sind Liquid Glass, 4–10 andere Stile. Alle Entwürfe gibt es hell und dunkel, und alle kommen mit Systemschriften aus (offline kein Nachladen nötig).</p>
+  <div class="g-ctl">
+    <div class="seg" role="group" aria-label="Darstellung">
+      <button type="button" data-mode="light" aria-pressed="true">Hell</button>
+      <button type="button" data-mode="dark" aria-pressed="false">Dunkel</button>
+    </div>
+  </div>
+  <ul class="toc" id="toc"></ul>
+</header>
+
+<main id="gal"></main>
+
+<script>
+/* ---------- Symbole (aus index.html übernommen, plus ein paar für die Knöpfe) ---------- */
+const S = (d, extra = "") => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${d}</svg>`;
+const IC = {
+  home: S('<path d="M3.5 11L12 4l8.5 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5.5h4V20"/>'),
+  book: S('<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/><path d="M9 7.5h6M9 11h4"/>'),
+  gear: S('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>'),
+  sun: S('<circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>'),
+  grid: S('<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>'),
+  pin: S('<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>'),
+  calc: S('<path d="M3 16c2.5 0 3-5 5.5-5s3 4 5.5 4 3-7 7-7"/><path d="M17 8h4v4"/>'),
+  wind: S('<path d="M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h7"/>'),
+  glider: S('<path d="M3.5 9.5C6 5.5 18 5.5 20.5 9.5"/><path d="M3.5 9.5L12 19l8.5-9.5M8 7.2L12 19l4-11.8"/>'),
+  mount: S('<path d="M2.5 20l6.5-11 4 6.5 2.5-3.5 6 8z"/>'),
+  dl: S('<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/>'),
+  bug: S('<rect x="7" y="7" width="10" height="13" rx="5"/><path d="M9.5 7V5.5a2.5 2.5 0 0 1 5 0V7M12 11v9M3.5 13H7M17 13h3.5M4.5 8.5L7.5 10M19.5 8.5L16.5 10M4.5 18.5l3-1.5M19.5 18.5l-3-1.5"/>'),
+  chev: S('<path d="M9 5l7 7-7 7"/>', 'stroke-width="2.6"'),
+  bt: S('<path d="M7 7l10 10-5 4V3l5 4L7 17"/>'),
+  btoff: S('<path d="M7 7l10 10-5 4V3l5 4L7 17"/><path d="M3 3l18 18"/>'),
+  play: S('<path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/>'),
+  arm: S('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3"/>'),
+  arrow: S('<path d="M5 12h14M13 6l6 6-6 6"/>'),
+  north: S('<path d="M12 3l4.5 15L12 15l-4.5 3z" fill="currentColor" stroke-width="1.2"/><path d="M12 3v12" stroke="var(--paper)" stroke-width="1.2"/>'),
+};
+
+const TABS = [
+  { id: "start", l: "Start", i: IC.home },
+  { id: "logbuch", l: "Logbuch", i: IC.book },
+  { id: "einst", l: "Einstellungen", i: IC.gear },
+];
+const FTABS = ["Gleiten", "Thermik", "Karte", "Luftraum", "Info"];
+const SET = [
+  [{ t: "Darstellung", v: "Automatisch", c: "#3478f6", i: IC.sun }, { t: "Flugseiten", c: "#0d9488", i: IC.grid }, { t: "Karte und Ziel", v: "kein Ziel", c: "#e5484d", i: IC.pin }],
+  [{ t: "Berechnung", c: "#7c3aed", i: IC.calc }, { t: "Wind und Kreiserkennung", c: "#0284c7", i: IC.wind }, { t: "Start und Landung", c: "#ea8a00", i: IC.glider }],
+  [{ t: "Gelände und Karten offline", c: "#16a34a", i: IC.mount }, { t: "App", v: "2026-11-25.3", c: "#6b7280", i: IC.dl }],
+  [{ t: "Debug", c: "#475569", i: IC.bug }],
+];
+
+/* ---------- Bausteine ---------- */
+const sb = (cls = "", extra = "") => `<div class="sb ${cls}"><i class="dot"></i><span>nicht verbunden</span>${extra}</div>`;
+function tabs(active, { labels = true, cls = "", bcls = "", order = null, mid = null } = {}) {
+  const list = order ? order.map(id => TABS.find(t => t.id === id)) : TABS;
+  return `<nav class="tb ${cls}">${list.map(t => `<button class="tbi ${bcls} ${t.id === active ? "on" : ""} ${t.id === mid ? "mid" : ""}" aria-label="${t.l}"><span class="ti">${t.i}</span>${labels ? `<span class="tl">${t.l}</span>` : ""}</button>`).join("")}</nav>`;
+}
+function ftabs({ cls = "", bcls = "", up = false } = {}) {
+  const L = up ? x => x.toUpperCase() : x => x;
+  return `<nav class="tb ft ${cls}">${FTABS.map((x, i) => `<button class="tbi ${bcls} ${i ? "" : "on"}"><span class="tl">${L(x)}</span></button>`).join("")}<button class="tbi menu ${bcls}"><span class="tl">${L("Menü")}</span></button></nav>`;
+}
+const defRow = r => `<div class="srow"><span class="sico" style="--c:${r.c}">${r.i}</span><span class="st">${r.t}</span>${r.v ? `<span class="sv">${r.v}</span>` : ""}<span class="chev">${IC.chev}</span></div>`;
+function setList({ grp = "grp", row = defRow } = {}) {
+  let n = 0;
+  return SET.map(g => `<div class="${grp}">${g.map(r => row(r, ++n)).join("")}</div>`).join("");
+}
+const photo = (cls = "") => `<div class="photo ${cls}"></div>`;
+
+/* ---------- Entwürfe ---------- */
+const V = [
+  {
+    id: "g1", name: "Glas · Schwebende Kapsel", tag: "Liquid Glass",
+    why: "<b>Nah am heutigen iOS:</b> Knöpfe und Reiterleiste sind Glaskapseln, die über dem Foto schweben; die Leiste löst sich vom Rand. Die Einstellungen liegen als Glasgruppen auf dem unscharfen Foto. <b>Lesbarkeit:</b> Glas mit 60 % Tönung plus dunkler Verlauf unten; Flug starten ist voll grün eingefärbt. <b>Schrift:</b> Systemschrift.",
+    start: () => `${photo()}<div class="layer scrim"></div><div class="content">${sb("gl")}<div class="ctl push">
+      <div class="row2"><button class="b gl">${IC.bt}Verbinden</button><button class="b gl" disabled>Trennen</button></div>
+      <button class="b gl go">${IC.play}Flug starten</button>
+      <button class="b gl">${IC.arm}Starterkennung einschalten</button></div>
+      <div class="tbwrap">${tabs("start", { cls: "gl" })}</div></div>`,
+    settings: () => `${photo("blur")}<div class="layer veil"></div><div class="content">${sb("gl")}<div style="flex:1;min-height:0"><h1>Einstellungen</h1>${setList({ grp: "grp gl" })}</div>
+      <div class="tbwrap">${tabs("einst", { cls: "gl" })}</div></div>`,
+    strip: () => `${photo("low")}<div style="position:relative;padding:14px 12px 18px">${ftabs({ cls: "gl" })}</div>`,
+  },
+  {
+    id: "g2", name: "Glas · Kacheln und Kreise", tag: "Liquid Glass",
+    why: "<b>Grosse Glaskacheln statt Knopfreihe:</b> Flug starten ist die breite Kachel, Starterkennung wird als Schalter gezeigt (sie ist ja ein Ein/Aus). Die drei Reiter sind einzelne Glaskreise. Einstellungen als einzelne Glaskapseln. <b>Lesbarkeit:</b> stärkere Unschärfe (26 px) und eine Abdunklung über das ganze untere Drittel; Kacheln sind 96 px hoch, gut mit Handschuhen.",
+    start: () => `${photo()}<div class="layer scrim"></div><div class="content">${sb("gl")}<div class="tiles push">
+      <button class="tile gl"><span class="ic">${IC.bt}</span>Verbinden</button>
+      <button class="tile gl" disabled><span class="ic">${IC.btoff}</span>Trennen</button>
+      <button class="tile gl go"><span class="ic">${IC.play}</span>Flug starten</button>
+      <button class="tile gl wide"><span class="ic">${IC.arm}</span><span class="st">Starterkennung</span><span class="switch"></span></button></div>
+      ${tabs("start", { labels: false, bcls: "gl" })}</div>`,
+    settings: () => `${photo("blur")}<div class="layer veil"></div><div class="content">${sb("gl")}<div style="flex:1;min-height:0"><h1>Einstellungen</h1>${setList({ row: r => defRow(r).replace('class="srow"', 'class="srow gl"') })}</div>
+      ${tabs("einst", { labels: false, bcls: "gl" })}</div>`,
+    strip: () => `${photo("low")}<div style="position:relative">${ftabs({ bcls: "gl" })}</div>`,
+  },
+  {
+    id: "g3", name: "Glas · Blatt von unten", tag: "Liquid Glass",
+    why: "<b>Alles in einem Glasblatt wie in Apple Karten:</b> Status, Verbinden/Trennen als Segment, Flug starten, Starterkennung und die Reiter sitzen zusammen unten; oben bleibt das Foto frei. In den Einstellungen zieht sich das Blatt fast ganz hoch. <b>Lesbarkeit:</b> das dichteste Glas der drei (74 % Tönung, 30 px Unschärfe), Schrift steht fast wie auf festem Grund.",
+    start: () => `${photo()}<div class="content"><div class="sheet gl push"><div class="grab"></div>
+      <div class="shead"><i class="dot"></i><b>nicht verbunden</b></div>
+      <div class="segc"><button class="b">${IC.bt}Verbinden</button><button class="b" disabled>Trennen</button></div>
+      <button class="b go">${IC.play}Flug starten</button>
+      <div class="trow"><span style="color:var(--dim)">${IC.arm}</span><span class="st">Starterkennung einschalten</span><span class="switch"></span></div>
+      ${tabs("start")}</div></div>`,
+    settings: () => `${photo()}<div class="content"><div class="sheet gl tall"><div class="grab"></div>
+      <div class="shead"><b style="font-size:26px">Einstellungen</b><span class="chip"><i class="dot"></i>nicht verbunden</span></div>
+      <div class="list">${setList()}</div>${tabs("einst")}</div></div>`,
+    strip: () => `${photo("low")}<div class="gl" style="position:relative;margin:12px 8px 12px;border-radius:36px;padding:2px 0">${ftabs().replace('class="tb ft "', 'class="tb ft " style="margin:6px"')}</div>`,
+  },
+  {
+    id: "av", name: "Avionik", tag: "Glascockpit",
+    why: "<b>Wie ein Fluginstrument:</b> Monospace in Grossbuchstaben, Tasten mit Leuchtmelder, Reiter als Softkeys. Das Foto wird durch Eckwinkel wie ein Sucher gerahmt. Die Einstellungen sind ein Instrumentenmenü mit Punktlinie zum Wert. <b>Lesbarkeit:</b> der untere Teil ist fest (kein Foto dahinter), hoher Kontrast; hell ist es ein mattes Graugrün statt Weiss, das spiegelt in der Sonne weniger.",
+    start: () => `${photo()}<div class="layer hud"><span class="c1"></span><span class="c2"></span><span class="c3"></span><span class="c4"></span><span class="x"></span></div>
+      <div class="content">${sb("", '<span class="r">BT</span>')}<div class="panel"><div class="lab">Verbindung</div>
+      <div class="row2"><button class="b">Verbinden</button><button class="b" disabled>Trennen</button></div>
+      <div class="lab">Flug</div>
+      <button class="b go">Flug starten<span class="k">▶</span></button>
+      <button class="b arm">Starterkennung einschalten</button></div>${tabs("start")}</div>`,
+    settings: () => `<div class="content" style="background:var(--panel)">${sb("", '<span class="r">BT</span>')}<div class="scr"><h1>&gt; Einstellungen<i></i></h1>
+      ${setList({ row: (r, n) => `<div class="srow ${n === 1 ? "cur" : ""}"><span class="n">${String(n).padStart(2, "0")}</span><span class="sico" style="--c:${r.c}">${r.i}</span><span class="st">${r.t}</span><span class="lead"></span>${r.v ? `<span class="sv">${r.v}</span>` : ""}<span class="chev">${IC.chev}</span></div>` })}
+      </div>${tabs("einst")}</div>`,
+    strip: () => `<div style="background:var(--panel);padding-top:10px">${ftabs({ up: true })}</div>`,
+  },
+  {
+    id: "sw", name: "Swiss", tag: "Typografisch",
+    why: "<b>Schweizer Grafik:</b> eine Schrift, harte Kanten, ein Rot. Unten eine weisse Fläche mit strengem Raster, Flug starten ist ein grosser roter Block. Die Reiter sind nur Wörter mit Balken oben, die Einstellungen eine nummerierte Liste mit Linien. <b>Lesbarkeit:</b> Schwarz auf Weiss, kein Glas; das Foto bleibt oben ungestört. <b>Schrift:</b> Helvetica/Arial, ist auf jedem Gerät vorhanden.",
+    start: () => `${photo()}<div class="content"><div class="panel">${sb("", '<span class="r">Status</span>')}
+      <div class="row2"><button class="b pri"><span>Verbinden</span><span>${IC.bt}</span></button><button class="b out" disabled><span>Trennen</span></button></div>
+      <button class="b go"><span>Flug starten</span><span>→</span></button>
+      <button class="b txt"><span>Starterkennung einschalten</span><span>+</span></button></div>
+      ${tabs("start", { labels: true }).replace(/<span class="ti">.*?<\/svg><\/span>/g, "")}</div>`,
+    settings: () => `<div class="content" style="padding-top:42px;background:var(--paper)"><div class="scr">${sb("", '<span class="r">Status</span>')}<h1>Einstellungen</h1>
+      ${setList({ row: (r, n) => `<div class="srow"><span class="n">${String(n).padStart(2, "0")}</span><span class="st">${r.t}</span>${r.v ? `<span class="sv">${r.v}</span>` : ""}<span class="chev">→</span></div>` })}</div>
+      ${tabs("einst").replace(/<span class="ti">.*?<\/svg><\/span>/g, "")}</div>`,
+    strip: () => `<div style="background:var(--paper)">${ftabs()}</div>`,
+  },
+  {
+    id: "md", name: "Material You", tag: "Android-Stil",
+    why: "<b>Material 3:</b> Status als Chip, Flug starten als grosser schwebender Aktionsknopf (FAB), darunter eine Fläche mit Verbinden/Trennen und Starterkennung als Schalter. Reiterleiste mit Pillen-Markierung und Beschriftung. Einstellungen als zweizeilige Liste, der Wert steht unter dem Titel. <b>Lesbarkeit:</b> feste Flächen, Farben aus dem Himmelsblau des Fotos abgeleitet. <b>Schrift:</b> Roboto, falls vorhanden, sonst Systemschrift.",
+    start: () => `${photo()}<div class="layer scrim"></div><div class="content"><div class="chip"><i class="dot"></i>nicht verbunden</div>
+      <button class="fab">${IC.play}Flug starten</button>
+      <div class="card"><div class="row2"><button class="b tonal">${IC.bt}Verbinden</button><button class="b outl" disabled>Trennen</button></div>
+      <div class="li"><span class="lic">${IC.arm}</span><span class="st">Starterkennung einschalten</span><span class="m3sw"></span></div></div>
+      ${tabs("start")}</div>`,
+    settings: () => `<div class="content" style="background:var(--surface)"><div class="scr"><div class="appbar"><span></span><div class="chip"><i class="dot"></i>nicht verbunden</div></div><h1>Einstellungen</h1>
+      ${setList({ row: r => `<div class="srow"><span class="sico" style="--c:${r.c}">${r.i}</span><span class="tx"><span class="st">${r.t}</span>${r.v ? `<span class="sv">${r.v}</span>` : ""}</span><span class="chev"></span></div>` })}</div>
+      ${tabs("einst")}</div>`,
+    strip: () => `<div style="background:var(--sc)">${ftabs()}</div>`,
+  },
+  {
+    id: "nb", name: "Neo-Brutalismus", tag: "Laut und klar",
+    why: "<b>Dicke schwarze Rahmen, harte Schatten, Signalfarben.</b> Der Status klebt als schräger Sticker auf dem Foto, Trennen ist im deaktivierten Zustand schraffiert. Einstellungen als Karten auf Punktraster. <b>Lesbarkeit:</b> alle Knöpfe deckend mit schwarzer Schrift, unabhängig vom Foto; sehr grosse Flächen. <b>Schrift:</b> Arial Black, auf iPhone fällt sie auf eine fette Systemschrift zurück.",
+    start: () => `${photo()}<div class="content">${sb()}<div class="ctl">
+      <div class="row2"><button class="b">${IC.bt}Verbinden</button><button class="b" disabled>Trennen</button></div>
+      <button class="b go"><span>Flug starten</span><span>→</span></button>
+      <button class="b arm">${IC.arm}Starterkennung einschalten</button></div>${tabs("start")}</div>`,
+    settings: () => `<div class="content" style="padding:42px 0 0;background:var(--bg)"><div class="scr">${sb()}<br><h1>Einstellungen</h1>${setList()}</div>${tabs("einst")}</div>`,
+    strip: () => `<div style="background:var(--bg)">${ftabs({ up: true })}</div>`,
+  },
+  {
+    id: "tp", name: "Topo", tag: "Outdoor-Karte",
+    why: "<b>Wie eine Wanderkarte:</b> Papierton mit Höhenlinien, Kompassrose, Wald- und Ockerfarben, Überschriften in Serifenschrift. Der Status hängt wie ein Etikett am Foto. Einstellungen als Feldbuch mit gestrichelten Trennlinien und Stempel-Symbolen. <b>Lesbarkeit:</b> die Karte unten ist deckend, Höhenlinien nur angedeutet. <b>Schrift:</b> Palatino/Georgia als Systemschrift.",
+    start: () => `${photo()}<div class="content"><div class="tag"><i class="dot"></i>nicht verbunden</div>
+      <div class="card"><span class="rose">${IC.north}</span>
+      <div class="row2"><button class="b fo">${IC.bt}Verbinden</button><button class="b da" disabled>Trennen</button></div>
+      <button class="b go">${IC.glider}Flug starten</button>
+      <button class="b lk">${IC.arm}Starterkennung einschalten</button></div></div>${tabs("start")}`,
+    settings: () => `<div class="content" style="background:var(--paper)"><div class="scr"><div class="tag"><i class="dot"></i>nicht verbunden</div><h1>Einstellungen</h1>
+      <svg class="ridge" viewBox="0 0 140 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M0 12l14-8 10 5 16-8 12 7 10-4 14 9 12-6 16 8 12-5 14 4"/></svg>
+      ${setList()}</div>${tabs("einst")}</div>`,
+    strip: () => `<div style="background:var(--paper2)">${ftabs()}</div>`,
+  },
+  {
+    id: "dl", name: "Zifferblatt", tag: "Mittelknopf",
+    why: "<b>Ein runder Startknopf wie ein Variometer-Ziffernblatt</b>, links und rechts Verbinden und Trennen als Rundknöpfe, darunter Starterkennung. Der Start-Reiter wandert in die Mitte und steht als erhabener Kreis heraus (die Reihenfolge wird Logbuch – Start – Einstellungen). Einstellungen als Kacheln im Raster. <b>Lesbarkeit:</b> unten deckende Blende in Hintergrundfarbe, der grüne Knopf ist 150 px gross.",
+    start: () => {
+      let ticks = "";
+      for (let i = 0; i < 60; i++) { const a = i * 6 * Math.PI / 180, r1 = i % 5 ? 92 : 87, r2 = 97; ticks += `<line x1="${98 + r1 * Math.sin(a)}" y1="${98 - r1 * Math.cos(a)}" x2="${98 + r2 * Math.sin(a)}" y2="${98 - r2 * Math.cos(a)}" stroke-width="${i % 5 ? 1.5 : 3}"/>`; }
+      return `${photo()}<div class="layer fade"></div><div class="content">${sb()}
+      <div class="dial"><div class="side"><button class="b">${IC.bt}</button>Verbinden</div>
+      <div class="ring"><svg viewBox="0 0 196 196" stroke="currentColor" stroke-linecap="round">${ticks}</svg><button class="b">${IC.play}Flug<br>starten</button></div>
+      <div class="side off"><button class="b" disabled>${IC.btoff}</button>Trennen</div></div>
+      <button class="b arm">${IC.arm}Starterkennung einschalten</button>
+      ${tabs("start", { order: ["logbuch", "start", "einst"], mid: "start" })}</div>`;
+    },
+    settings: () => {
+      const all = SET.flat(), main = all.slice(0, 8), dbg = all[8];
+      const tile = r => `<div class="tile"><span class="sico" style="--c:${r.c}">${r.i}</span><span class="st">${r.t}</span>${r.v ? `<span class="sv">${r.v}</span>` : ""}</div>`;
+      return `<div class="content" style="background:var(--bg)"><div class="scr">${sb()}<h1>Einstellungen</h1><div class="grid">${main.map(tile).join("")}
+        <div class="tile wide"><span class="sico" style="--c:${dbg.c}">${dbg.i}</span><span class="st">${dbg.t}</span><span class="chev" style="color:var(--dim)">${IC.chev}</span></div></div></div>
+        ${tabs("einst", { order: ["logbuch", "start", "einst"], mid: "start" })}</div>`;
+    },
+    strip: () => `<div style="background:var(--card)">${ftabs()}</div>`,
+  },
+  {
+    id: "rt", name: "Retro 70er", tag: "Sportlich warm",
+    why: "<b>Siebziger-Jahre-Sportgerät:</b> Creme, Senf, Orange und Rostrot, gerundete fette Schrift, Streifen und eine Regenbogen-Sonne am Rand der Knopffläche. Knöpfe mit dickem Unterschatten wie gedrückte Tasten. Einstellungen in weichen Karten. <b>Lesbarkeit:</b> deckende cremefarbene Fläche unten, kräftiger Kontrast bei Flug starten. <b>Schrift:</b> SF Pro Rounded auf dem iPhone, sonst Arial Rounded.",
+    start: () => `${photo()}<div class="content"><div class="badge"><i class="dot"></i>nicht verbunden</div>
+      <div class="panel"><div class="stripes"><i style="background:var(--m)"></i><i style="background:var(--o)"></i><i style="background:var(--r)"></i></div>
+      <div class="sun"><i style="width:92px;height:92px;background:var(--m)"></i><i style="width:68px;height:68px;background:var(--o)"></i><i style="width:44px;height:44px;background:var(--r)"></i></div>
+      <div class="row2"><button class="b mu">${IC.bt}Verbinden</button><button class="b of" disabled>Trennen</button></div>
+      <button class="b go">${IC.play}Flug starten</button>
+      <button class="b te">${IC.arm}Starterkennung einschalten</button>${tabs("start")}</div></div>`,
+    settings: () => {
+      const pal = ["var(--m)", "var(--t)", "var(--r)", "var(--br)", "var(--t)", "var(--o)", "#6f8a2a", "var(--dim)", "var(--br)"];
+      return `<div class="content" style="background:var(--cream)"><div class="scr"><div class="badge"><i class="dot"></i>nicht verbunden</div><h1>Einstellungen</h1>
+      <div class="hst"><i style="width:48px;background:var(--m)"></i><i style="width:48px;background:var(--o)"></i><i style="width:48px;background:var(--r)"></i></div>
+      ${setList({ row: (r, n) => defRow({ ...r, c: pal[n - 1] }) })}</div>${tabs("einst")}</div>`;
+    },
+    strip: () => `<div style="background:var(--cream)"><div style="display:flex;gap:3px;flex-direction:column;padding-top:8px"><i style="height:5px;background:var(--m)"></i><i style="height:5px;background:var(--o)"></i><i style="height:5px;background:var(--r)"></i></div>${ftabs()}</div>`,
+  },
+];
+
+/* ---------- Galerie aufbauen ---------- */
+const gal = document.getElementById("gal"), toc = document.getElementById("toc");
+let mode = "light";
+try { if (matchMedia("(prefers-color-scheme: dark)").matches) mode = "dark"; } catch (e) {}
+const phone = (v, m, body, cls = "") => `<div class="phone ${cls}" data-v="${v}" data-m="${m}"><div class="screen">${cls ? "" : '<div class="notch"></div>'}${body}</div></div>`;
+function build() {
+  gal.innerHTML = V.map((v, i) => `<section class="variant" id="v-${v.id}">
+    <h2>${i < 3 ? "G" + (i + 1) : i + 1} · ${v.name}<small>${v.tag}</small></h2>
+    <p class="why">${v.why}</p>
+    <div class="pair">
+      <figure>${phone(v.id, mode, v.start())}<figcaption>Start</figcaption></figure>
+      <figure>${phone(v.id, mode, v.settings())}<figcaption>Einstellungen</figcaption></figure>
+    </div>
+    <figure class="stripfig">${phone(v.id, mode, v.strip(), "strip")}<figcaption>Reiter im Flug</figcaption></figure>
+  </section>`).join("");
+  toc.innerHTML = V.map((v, i) => `<li><a href="#v-${v.id}">${i < 3 ? "G" + (i + 1) : i + 1} ${v.name}</a></li>`).join("");
+  document.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
+}
+document.querySelectorAll("[data-mode]").forEach(btn => btn.onclick = () => {
+  mode = btn.dataset.mode;
+  document.querySelectorAll(".phone").forEach(p => p.dataset.m = mode);
+  document.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+});
+build();
+</script>
+</body>
+</html>
