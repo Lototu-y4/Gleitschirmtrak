@@ -106,6 +106,10 @@
   .tabbar button.on { color: var(--accent-text); background: var(--accent); }
   .tabbar button.menu { flex: 0.8; color: var(--text); }
   #ftabs button { font-size: 15px; letter-spacing: -0.02em; }
+  #ftabs .fliste { flex: 1; min-width: 0; display: flex; overflow-x: auto; scrollbar-width: none; touch-action: pan-x; }
+  #ftabs .fliste::-webkit-scrollbar { display: none; }
+  #ftabs .fliste button { flex: 1 0 auto; padding: 2px 7px; }
+  #ftabs > button.menu { flex: 0 0 auto; padding: 2px 10px; border-left: 1px solid var(--line); }
   /* Hauptreiter: schwebende Glaskapsel mit Beschriftung */
   #tabs { height: auto; background: transparent; border-top: 0; padding: 4px 24px max(12px, env(safe-area-inset-bottom)); }
   #tabs .tbpill { flex: 1; display: flex; height: 64px; padding: 5px; border-radius: 999px; }
@@ -273,8 +277,8 @@
   .ibox.karte.stale { border-color: var(--warn); }
 
   /* ---------- Info-Seite: Flugphase als schmale Zeile über den Kästen ---------- */
-  #page-info { display: flex; flex-direction: column; gap: 4px; }
-  #page-info .igrid { flex: 1; min-height: 0; height: auto; }
+  .fpage.mitphase { display: flex; flex-direction: column; gap: 4px; }
+  .fpage.mitphase .igrid { flex: 1; min-height: 0; height: auto; }
   .phasebar { flex: none; display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 10px; background: var(--card);
     font-size: 17px; font-weight: 750; white-space: nowrap; overflow: hidden; font-variant-numeric: tabular-nums; }
   .phasebar .pdot { width: 11px; height: 11px; border-radius: 50%; background: var(--dim); flex: none; }
@@ -465,6 +469,67 @@
   .lbsichbanner { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; padding: 8px 8px 8px 12px; border-radius: 12px; background: var(--card); font-size: 14.5px; }
   .lbsichbanner span { flex: 1; color: var(--label); }
   .lbsichbanner button { flex: none; width: auto; min-height: 38px; margin: 0; padding: 0 14px; font-size: 15px; }
+  /* ---------- Flugseiten bearbeiten (Wackelmodus) ---------- */
+  #editor { position: fixed; inset: 0; z-index: 55; display: none; flex-direction: column; background: var(--bg);
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  #editor.an { display: flex; }
+  #editor button { width: auto; min-height: 40px; margin: 0; padding: 0 10px; font-size: 16px; border-radius: 10px; }
+  .edkopf, .edzeile { flex: none; display: flex; align-items: center; gap: 8px; padding: 6px 8px 0; }
+  .edkopf input { flex: 1; min-width: 0; min-height: 40px; padding: 4px 8px; text-align: center; font-weight: 750; }
+  #editor .edkopf button { background: transparent; color: var(--info); padding: 0 4px; }
+  .edzeile select { flex: 1; min-width: 0; min-height: 40px; padding: 4px 8px; font-size: 16px; }
+  .edschritt { display: flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 700; color: var(--label); }
+  .edschritt b { min-width: 14px; text-align: center; color: var(--text); font-size: 17px; }
+  #editor .edschritt button { width: 36px; padding: 0; background: var(--card); color: var(--text); border: 1px solid var(--line); font-size: 20px; }
+  #editor #edLoeschen { margin-left: auto; width: 44px; padding: 0; display: flex; align-items: center; justify-content: center; }
+  .edzeile.aus { visibility: hidden; }
+  #edHinweis { flex: none; min-height: 34px; padding: 4px 10px 0; font-size: 13px; line-height: 1.2; color: var(--dim); text-align: center; }
+  #edHinweis.warn { color: var(--warn); font-weight: 700; }
+  #edSwiper { flex: 1; height: auto; min-height: 0; }
+  #edSwiper .ibox { overflow: visible; touch-action: pan-x; cursor: grab; animation: wackeln .24s ease-in-out infinite alternate; }
+  #edSwiper .ibox:nth-child(2n) { animation-delay: -.12s; }
+  @keyframes wackeln { from { rotate: -.35deg; } to { rotate: .35deg; } }
+  @media (prefers-reduced-motion: reduce) { #edSwiper .ibox { animation: none; } }
+  #edSwiper .ibox.heben { z-index: 20; animation: none; border-color: var(--info); box-shadow: 0 14px 28px rgba(0, 0, 0, .45); opacity: .92; }
+  #edSwiper .ibox.ziel { border: 2.5px dashed var(--info); }
+  #edSwiper .ibox.zieht { animation: none; border-color: var(--info); }
+  #edSwiper .ibox .num { opacity: .55; }
+  #edSwiper .ibox.edkarte { align-items: center; justify-content: center; color: #000; background: linear-gradient(135deg, #cfdcc0, #e9e4d3 45%, #b9cddd); }
+  #edSwiper .ibox.edkarte.luft { background: linear-gradient(135deg, #e9e4d3, #d9cdea 55%, #c9dcc4); }
+  #edSwiper .ibox.edkarte b { font-size: 20px; }
+  #editor #edSwiper .edx { position: absolute; right: 4px; top: 4px; z-index: 4; width: 30px; height: 30px; min-height: 0; padding: 0; border-radius: 50%;
+    background: var(--line); color: var(--text); font-size: 13px; }
+  #edSwiper .edx + .lbl { padding-right: 28px; }
+  /* Griffe an den vier Rändern: ziehen ändert die Grösse (rastet im Raster ein) */
+  .eh { position: absolute; z-index: 3; touch-action: none; display: flex; align-items: center; justify-content: center; }
+  .eh::after { content: ""; background: var(--info); border-radius: 3px; opacity: .6; margin: 2px; }
+  .eh.l, .eh.r { top: 22%; bottom: 22%; width: 24px; cursor: ew-resize; }
+  .eh.o, .eh.u { left: 22%; right: 22%; height: 22px; cursor: ns-resize; }
+  .eh.l { left: -1.5px; justify-content: flex-start; } .eh.r { right: -1.5px; justify-content: flex-end; }
+  .eh.o { top: -1.5px; align-items: flex-start; } .eh.u { bottom: -1.5px; align-items: flex-end; }
+  .eh.l::after, .eh.r::after { width: 4px; height: 60%; max-height: 34px; }
+  .eh.o::after, .eh.u::after { height: 4px; width: 60%; max-width: 34px; }
+  #editor #edSwiper .edleer { width: 100%; height: 100%; min-height: 0; padding: 0; background: transparent; color: var(--dim); border: 2px dashed var(--line); font-size: 28px; touch-action: pan-x; }
+  #editor #edSwiper .edleer.ziel { border-color: var(--info); }
+  #edSwiper .edphase { flex: none; padding: 6px 12px; border-radius: 10px; background: var(--card); font-size: 15px; font-weight: 700; color: var(--dim); }
+  #edSwiper .edneu { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; }
+  #editor #edPlus { width: 130px; height: 130px; border-radius: 50%; padding: 0; font-size: 70px; font-weight: 400; background: var(--card); color: var(--info); border: 2px dashed var(--info); }
+  #edTabs { flex: none; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; padding: 6px 8px 8px; touch-action: pan-x; }
+  #edTabs::-webkit-scrollbar { display: none; }
+  #editor #edTabs button { flex: 1 0 auto; background: var(--card); color: var(--label); font-size: 14px; touch-action: pan-x; }
+  #editor #edTabs button.on { background: var(--accent); color: var(--accent-text); }
+  #editor #edTabs button.heben { position: relative; z-index: 3; outline: 2px solid var(--info); }
+  #editor #edTabs button.ziel { outline: 2px dashed var(--info); }
+  #edBlatt { position: absolute; inset: 0; z-index: 30; display: none; flex-direction: column; justify-content: flex-end; background: rgba(0, 0, 0, .55); }
+  #edBlatt.an { display: flex; }
+  #edBlatt .blatt { max-height: 80%; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; background: var(--card); border-radius: 18px 18px 0 0;
+    padding: 12px 12px calc(14px + env(safe-area-inset-bottom)); }
+  #edBlatt .kopf { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-weight: 800; }
+  #edBlatt .wahl { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  #editor #edBlatt .wahl button { display: flex; align-items: center; gap: 7px; min-height: 48px; text-align: left; font-size: 14px; background: var(--bg); color: var(--text); border: 1.5px solid var(--line); }
+  #edBlatt .wahl button.on { border-color: var(--info); }
+  #edBlatt .wahl svg { width: 18px; height: 18px; flex: none; }
+  #editor #edBlatt #edEntfernen { width: 100%; margin-top: 10px; background: var(--danger-bg); color: var(--danger-text); }
 </style>
 </head>
 <body>
@@ -534,22 +599,13 @@
     </div></div>
 
     <div class="sview" id="sv-seiten" data-title="Flugseiten"><div class="sbody">
-      <div class="sgroup noico">
-        <button type="button" class="srow" data-go="sv-p-gleiten"><span class="stxt">Gleiten</span><span class="sval" id="sumP-gleiten"></span></button>
-        <button type="button" class="srow" data-go="sv-p-thermik"><span class="stxt">Thermik</span><span class="sval" id="sumP-thermik"></span></button>
-        <button type="button" class="srow" data-go="sv-p-karte"><span class="stxt">Karte</span><span class="sval" id="sumP-karte"></span></button>
-        <button type="button" class="srow" data-go="sv-p-luftraum"><span class="stxt">Luftraum</span><span class="sval" id="sumP-luftraum"></span></button>
-        <button type="button" class="srow" data-go="sv-p-info"><span class="stxt">Info</span><span class="sval" id="sumP-info"></span></button>
-      </div>
+      <button id="btnSeitenEdit">Seiten bearbeiten</button>
+      <p class="hint">Kacheln ziehen und an den Rändern vergrössern, zur nächsten Seite wischen, ganz am Ende mit „+“ eine neue Seite anlegen. Der automatische Seitenwechsel wird je Seite gewählt.</p>
+      <div class="sgroup noico" id="seitenListe"></div>
       <button class="secondary" id="btnDefaults">Standard wiederherstellen</button>
       <h2>Sitzung</h2>
       <button class="secondary" id="btnResetMax">Max. Höhe zurücksetzen</button>
     </div></div>
-    <div class="sview" id="sv-p-gleiten" data-title="Gleiten"><div class="sbody"><div id="cfg-gleiten"></div></div></div>
-    <div class="sview" id="sv-p-thermik" data-title="Thermik"><div class="sbody"><div id="cfg-thermik"></div></div></div>
-    <div class="sview" id="sv-p-karte" data-title="Karte"><div class="sbody"><div id="cfg-karte"></div></div></div>
-    <div class="sview" id="sv-p-luftraum" data-title="Luftraum"><div class="sbody"><div id="cfg-luftraum"></div></div></div>
-    <div class="sview" id="sv-p-info" data-title="Info"><div class="sbody"><div id="cfg-info"></div></div></div>
 
     <div class="sview" id="sv-karte" data-title="Karte und Ziel"><div class="sbody">
       <div class="card"><div class="kv"><span>Ziel</span><b id="kZiel">–</b></div></div>
@@ -725,13 +781,7 @@
 
   <!-- ================= FLUG (seitlich wischen) ================= -->
   <section class="page" id="page-fly">
-    <div class="swiper" id="swiper">
-      <section class="fpage" id="page-gleiten"><div class="igrid"></div></section>
-      <section class="fpage" id="page-thermik"><div class="igrid"></div></section>
-      <section class="fpage" id="page-karte"><div class="igrid"></div></section>
-      <section class="fpage" id="page-luftraum"><div class="igrid"></div></section>
-      <section class="fpage" id="page-info"><div class="phasebar" id="phaseBar"><span class="pdot"></span><span id="phaseMain">Gleiten</span><span class="psub" id="phaseSub"></span></div><div class="igrid"></div></section>
-    </div>
+    <div class="swiper" id="swiper"></div>
   </section>
 </main>
 
@@ -742,13 +792,28 @@
 </div>
 </nav>
 <nav id="ftabs" class="tabbar">
-  <button data-fp="0">Gleiten</button>
-  <button data-fp="1">Thermik</button>
-  <button data-fp="2">Karte</button>
-  <button data-fp="3">Luftraum</button>
-  <button data-fp="4">Info</button>
+  <div class="fliste" id="fListe"></div>
   <button id="btnMenu" class="menu">Menü</button>
 </nav>
+
+<div id="editor" role="dialog" aria-label="Flugseiten bearbeiten">
+  <div class="edkopf"><button type="button" id="edAbbrechen">Abbrechen</button><input id="edName" maxlength="14" autocomplete="off" aria-label="Name der Seite"><button type="button" id="edFertig">Fertig</button></div>
+  <div class="edzeile" id="edZeile1"><select id="edAuto" aria-label="Automatischer Seitenwechsel">
+    <option value="">Autowechsel: keiner</option>
+    <option value="thermik-beginn">Beim Kreisen hierher (ab Kreisbeginn)</option>
+    <option value="thermik-vollkreis">Beim Kreisen hierher (ab 1. Vollkreis)</option>
+    <option value="gleiten">Nach der Thermik hierher</option>
+  </select></div>
+  <div class="edzeile" id="edZeile2">
+    <span class="edschritt">Spalten <button type="button" data-r="cols" data-d="-1" aria-label="Eine Spalte weniger">−</button><b id="edCols"></b><button type="button" data-r="cols" data-d="1" aria-label="Eine Spalte mehr">+</button></span>
+    <span class="edschritt">Zeilen <button type="button" data-r="rows" data-d="-1" aria-label="Eine Zeile weniger">−</button><b id="edRows"></b><button type="button" data-r="rows" data-d="1" aria-label="Eine Zeile mehr">+</button></span>
+    <button type="button" class="danger" id="edLoeschen" aria-label="Seite löschen" title="Seite löschen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13"/></svg></button>
+  </div>
+  <div id="edHinweis" role="status"></div>
+  <div class="swiper" id="edSwiper"></div>
+  <div class="edtabs" id="edTabs"></div>
+  <div id="edBlatt"><div class="blatt"><div class="kopf"><span>Instrument wählen</span><button type="button" class="secondary" id="edBlattZu" aria-label="Schliessen">✕</button></div><div class="wahl" id="edWahl"></div><button type="button" id="edEntfernen">Kachel entfernen</button></div></div>
+</div>
 
 <!-- ======================================================================
      Reine Funktionen (kein DOM, keine Uhr): Parser, Prüfsumme, Berechnungen, IGC.
@@ -1116,6 +1181,201 @@ const Core = (() => {
 })();
 /*CORE-END*/
 </script>
+
+<script id="seiten">
+/*SEITEN-BEGIN*/
+/* Flugseiten als freies Raster (reine Funktionen, ohne Oberfläche; getestet in tests/seiten.test.js).
+   Seite: {id, name, cols, rows, rolle: ""|"thermik"|"gleiten" (automatischer Seitenwechsel), phase (Zeile mit der Flugphase),
+           tiles: [{i: Instrument, x, y, w, h}]}   – Kacheln liegen im Raster und überlappen nie. */
+const Seiten = (() => {
+  "use strict";
+  const MAX_SEITEN = 8, MAX_COLS = 4, MAX_ROWS = 8, NAME_MAX = 14;
+  const KARTEN = ["karte", "luftraum"];
+  const NEU_FUELLUNG = ["climb", "climbAvg", "altGps", "agl", "speed", "clock"];
+  // frühere feste Raster: [Spalten, Zeilen, Anzahl breiter Kästen oben, Zeilen pro breitem Kasten]
+  const ALT_RASTER = { "1x1": [1, 1, 0], "1x2": [1, 2, 0], "1x3": [1, 3, 0], "1x4": [1, 4, 0], "2x2": [2, 2, 0], "2x3": [2, 3, 0], "2x4": [2, 4, 0],
+                       "2x4b": [2, 4, 1], "k2x2": [2, 5, 1, 3], "k2x1": [2, 4, 1, 3] };
+  const ALT_STANDARD = {
+    gleiten: { name: "Gleiten", rolle: "gleiten", grid: "2x3", boxes: ["climb", "climbAvg", "agl", "glide", "speedAvg", "recTime"] },
+    thermik: { name: "Thermik", rolle: "thermik", grid: "2x4b", boxes: ["climb", "climbAvg", "altGps", "agl", "thermGain", "wind", "recTime"] },
+    karte: { name: "Karte", grid: "k2x2", boxes: ["karte", "altGps", "climb", "climbAvg", "agl"] },
+    luftraum: { name: "Luftraum", grid: "k2x1", boxes: ["luftraum", "altGps", "clock"] },
+    info: { name: "Info", phase: true, grid: "2x3", boxes: ["agl", "gpsQual", "altMax", "recTime", "clock", "conn"] },
+  };
+  const istKarte = (i) => KARTEN.includes(i);
+  const ganz = (v, lo, hi, def) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : def; };
+  const kopie = (s) => JSON.parse(JSON.stringify(s));
+  const schneidet = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+  const minGroesse = (i, s) => istKarte(i) ? { w: Math.min(2, s.cols), h: Math.min(2, s.rows) } : { w: 1, h: 1 };
+  const passt = (s, i, r) => { const m = minGroesse(i, s); return r.w >= m.w && r.h >= m.h; };
+  // Liegt das Rechteck im Raster und ist frei? ausser = Nummer der Kachel, die nicht zählt
+  const frei = (s, r, ausser) => r.x >= 0 && r.y >= 0 && r.x + r.w <= s.cols && r.y + r.h <= s.rows
+    && !s.tiles.some((t, n) => n !== ausser && schneidet(t, r));
+  const kachelBei = (s, x, y) => s.tiles.findIndex(t => schneidet(t, { x, y, w: 1, h: 1 }));
+  const hatKarte = (s, i, ausser) => istKarte(i) && s.tiles.some((t, n) => n !== ausser && t.i === i);
+  // erster freier Platz der Grösse w × h (zeilenweise)
+  function platz(s, w, h) {
+    for (let y = 0; y + h <= s.rows; y++) for (let x = 0; x + w <= s.cols; x++) if (frei(s, { x, y, w, h })) return { x, y, w, h };
+    return null;
+  }
+
+  function ausAltSeite(id, p) {
+    const d = ALT_STANDARD[id];
+    const grid = p && ALT_RASTER[p.grid] ? p.grid : d.grid;
+    const [cols, rows, breit, hoch = 1] = ALT_RASTER[grid];
+    const anzahl = breit + (rows - breit * hoch) * cols;
+    const src = p && Array.isArray(p.boxes) ? p.boxes : d.boxes;
+    const tiles = [];
+    for (let n = 0; n < anzahl; n++) {
+      const i = typeof src[n] === "string" ? src[n] : (d.boxes[n] || NEU_FUELLUNG.find(k => !tiles.some(t => t.i === k)) || "clock");
+      const j = n - breit;
+      tiles.push(n < breit ? { i, x: 0, y: n * hoch, w: cols, h: hoch } : { i, x: j % cols, y: breit * hoch + Math.floor(j / cols), w: 1, h: 1 });
+    }
+    return { id, name: d.name, cols, rows, rolle: d.rolle || "", phase: !!d.phase, tiles };
+  }
+  // frühere Einstellung {gleiten: {grid, boxes}, …} übernehmen; ohne Argument = Standard
+  const ausAlt = (pages, gueltig) => normalisiere(Object.keys(ALT_STANDARD).map(id => ausAltSeite(id, pages && pages[id])), gueltig);
+  const standard = () => ausAlt(null);
+
+  // Gespeicherte Liste prüfen und reparieren; null, wenn nichts Brauchbares darin ist
+  function normalisiere(liste, gueltig) {
+    if (!Array.isArray(liste)) return null;
+    const out = [], ids = new Set(), rollen = new Set();
+    let phase = false;
+    for (const p of liste) {
+      if (out.length >= MAX_SEITEN) break;
+      if (!p || typeof p !== "object" || !Array.isArray(p.tiles)) continue;
+      let id = typeof p.id === "string" && (Object.prototype.hasOwnProperty.call(ALT_STANDARD, p.id) || /^p\d{1,6}$/.test(p.id)) && !ids.has(p.id) ? p.id : null;
+      if (!id) id = neueId(out.concat(liste.filter(q => q && typeof q.id === "string")));
+      ids.add(id);
+      const rolle = (p.rolle === "thermik" || p.rolle === "gleiten") && !rollen.has(p.rolle) ? p.rolle : "";
+      if (rolle) rollen.add(rolle);
+      const s = { id, name: (typeof p.name === "string" && p.name.trim() ? p.name.trim() : "Seite").slice(0, NAME_MAX),
+        cols: ganz(p.cols, 1, MAX_COLS, 2), rows: ganz(p.rows, 1, MAX_ROWS, 3), rolle, phase: !!p.phase && !phase, tiles: [] };
+      phase = phase || s.phase;
+      for (const t of p.tiles) {
+        if (!t || typeof t.i !== "string" || (gueltig && !gueltig(t.i)) || hatKarte(s, t.i)) continue;
+        const w = ganz(t.w, 1, s.cols, 1), h = ganz(t.h, 1, s.rows, 1);
+        let r = { x: ganz(t.x, 0, s.cols - w, 0), y: ganz(t.y, 0, s.rows - h, 0), w, h };
+        if (!frei(s, r)) r = platz(s, w, h) || platz(s, 1, 1);
+        if (r) s.tiles.push(Object.assign({ i: t.i }, r));
+      }
+      out.push(s);
+    }
+    return out.length ? out : null;
+  }
+  function neueId(liste) {
+    let n = 1;
+    while (liste.some(s => s.id === "p" + n)) n++;
+    return "p" + n;
+  }
+  function neueSeite(liste) {
+    const id = neueId(liste);
+    let nr = liste.length + 1;
+    while (liste.some(s => s.name === "Seite " + nr)) nr++;
+    return { id, name: "Seite " + nr, cols: 2, rows: 3, rolle: "", phase: false,
+             tiles: NEU_FUELLUNG.map((i, n) => ({ i, x: n % 2, y: Math.floor(n / 2), w: 1, h: 1 })) };
+  }
+
+  /* Alle Änderungen geben {ok, seite} oder {ok: false, grund} zurück und lassen die Eingabe unverändert. */
+  const nein = (grund) => ({ ok: false, grund });
+  const KARTE_KLEIN = "Karten brauchen mindestens 2 × 2 Felder";
+
+  // Kachel n auf das Feld (x, y) ziehen: liegt dort eine andere Kachel, tauschen die Instrumente; sonst rückt die Kachel hin.
+  // (dx, dy) = in welchem Feld der Kachel sie angefasst wurde
+  function ziehe(seite, n, x, y, dx = 0, dy = 0) {
+    const s = kopie(seite), t = s.tiles[n], m = kachelBei(s, x, y);
+    if (m >= 0 && m !== n) {
+      const u = s.tiles[m];
+      if (!passt(s, t.i, u) || !passt(s, u.i, t)) return nein(KARTE_KLEIN);
+      [t.i, u.i] = [u.i, t.i];
+      return { ok: true, seite: s };
+    }
+    const r = { x: Math.min(s.cols - t.w, Math.max(0, x - dx)), y: Math.min(s.rows - t.h, Math.max(0, y - dy)), w: t.w, h: t.h };
+    if (!frei(s, r, n)) return nein("Dort ist nicht genug Platz");
+    Object.assign(t, r);
+    return { ok: true, seite: s };
+  }
+  // Rand der Kachel n ("l", "r", "o", "u") zum Feld (x, y) ziehen. Belegte Felder halten an; nie wird eine Nachbarkachel verändert.
+  function groesse(seite, n, rand, x, y) {
+    const s = kopie(seite), t = s.tiles[n], m = minGroesse(t.i, s);
+    let l = t.x, r = t.x + t.w - 1, o = t.y, u = t.y + t.h - 1;
+    const rechteck = (a) => ({ x: a[0], y: a[2], w: a[1] - a[0] + 1, h: a[3] - a[2] + 1 });
+    const a = [l, r, o, u], k = { l: 0, r: 1, o: 2, u: 3 }[rand];
+    const quer = rand === "l" || rand === "r";
+    let soll = quer ? x : y;
+    soll = Math.min((quer ? s.cols : s.rows) - 1, Math.max(0, soll));
+    if (rand === "r") soll = Math.max(soll, l + m.w - 1);
+    if (rand === "l") soll = Math.min(soll, r - m.w + 1);
+    if (rand === "u") soll = Math.max(soll, o + m.h - 1);
+    if (rand === "o") soll = Math.min(soll, u - m.h + 1);
+    let belegt = false;
+    while (a[k] !== soll) {
+      const b = a.slice();
+      b[k] += Math.sign(soll - a[k]);
+      if (!frei(s, rechteck(b), n)) { belegt = true; break; }
+      a[k] = b[k];
+    }
+    Object.assign(t, rechteck(a));
+    return { ok: true, seite: s, belegt };
+  }
+  // Instrument auf die Kachel n legen, oder (n < 0) eine neue Kachel beim leeren Feld (x, y) anlegen
+  function setze(seite, n, i, x, y) {
+    const s = kopie(seite);
+    if (hatKarte(s, i, n)) return nein("Diese Karte ist schon auf der Seite");
+    if (n >= 0) {
+      const t = s.tiles[n];
+      if (!passt(s, i, t)) {   // zu klein für eine Karte: wenn rundherum frei ist, vergrössern
+        const r = platzUm(s, t, minGroesse(i, s), n);
+        if (!r) return nein(KARTE_KLEIN);
+        Object.assign(t, r);
+      }
+      t.i = i;
+    } else {
+      const m = minGroesse(i, s), r = platzUm(s, { x, y, w: 1, h: 1 }, m, -1);
+      if (!r) return nein(istKarte(i) ? KARTE_KLEIN : "Dort ist nicht genug Platz");
+      s.tiles.push(Object.assign({ i }, r));
+    }
+    return { ok: true, seite: s };
+  }
+  // kleinstes freies Rechteck ab Grösse m, das das Ausgangsrechteck enthält
+  function platzUm(s, a, m, ausser) {
+    const w = Math.max(a.w, m.w), h = Math.max(a.h, m.h);
+    for (let y = a.y; y >= a.y + a.h - h; y--) for (let x = a.x; x >= a.x + a.w - w; x--)
+      if (frei(s, { x, y, w, h }, ausser)) return { x, y, w, h };
+    return null;
+  }
+  function entferne(seite, n) { const s = kopie(seite); s.tiles.splice(n, 1); return s; }
+  // Raster ändern. Kacheln über die ganze Breite bleiben es; was nicht mehr hineinpasst, rückt in freie Felder oder fällt weg.
+  function raster(seite, cols, rows) {
+    const s = kopie(seite), alt = s.tiles;
+    cols = ganz(cols, 1, MAX_COLS, s.cols); rows = ganz(rows, 1, MAX_ROWS, s.rows);
+    const breit = (t) => t.w === seite.cols;
+    s.cols = cols; s.rows = rows; s.tiles = [];
+    const rest = [], entfernt = [];
+    for (const t of alt) {
+      if (t.x >= cols || t.y >= rows) { rest.push(t); continue; }
+      const m = minGroesse(t.i, s);
+      const r = { x: breit(t) ? 0 : t.x, y: t.y, w: breit(t) ? cols : Math.min(t.w, cols - t.x), h: Math.min(t.h, rows - t.y) };
+      if (r.w >= m.w && r.h >= m.h && frei(s, r)) s.tiles.push(Object.assign({ i: t.i }, r)); else rest.push(t);
+    }
+    for (const t of rest) {
+      const m = minGroesse(t.i, s), r = platz(s, m.w, m.h);
+      if (r) s.tiles.push(Object.assign({ i: t.i }, r)); else entfernt.push(t.i);
+    }
+    return { ok: true, seite: s, entfernt };
+  }
+  function leereFelder(s) {
+    const out = [];
+    for (let y = 0; y < s.rows; y++) for (let x = 0; x < s.cols; x++) if (kachelBei(s, x, y) < 0) out.push({ x, y });
+    return out;
+  }
+
+  return { MAX_SEITEN, MAX_COLS, MAX_ROWS, istKarte, standard, ausAlt, normalisiere, neueSeite, ziehe, groesse, setze, entferne, raster, leereFelder, kachelBei };
+})();
+/*SEITEN-END*/
+</script>
+
 
 <!-- Kreiserkennung und Windschätzung (eigene Dateien, ohne Abhängigkeiten, in Node getestet) -->
 <script src="./kreisen.js"></script>
@@ -1549,7 +1809,7 @@ function handleLine(line, key) {
 /* =====================================================================
    FLUG-ANZEIGE
    ===================================================================== */
-const APP_VERSION = "2026-12-03.1";
+const APP_VERSION = "2026-12-04.1";
 const STALE_MS = 2000;          // ohne neue Daten länger als das → „keine Daten“
 const HOLD_MS = 2000;           // ein Messwert gilt höchstens so lange (Lücken zählen nicht)
 const MIN_COVERAGE = 0.9;       // Fenster gilt als gefüllt ab 90 % Abdeckung
@@ -1597,19 +1857,6 @@ function ingestLine(line, tp, te) {
 }
 
 /* ---------- Einstellungen ---------- */
-// [Spalten, Zeilen, Anzahl der ersten Kästen über die ganze Breite, Zeilen pro breitem Kasten (Standard 1)]
-const GRIDS = { "1x1": [1, 1, 0], "1x2": [1, 2, 0], "1x3": [1, 3, 0], "1x4": [1, 4, 0], "2x2": [2, 2, 0], "2x3": [2, 3, 0], "2x4": [2, 4, 0],
-                "2x4b": [2, 4, 1], "k2x2": [2, 5, 1, 3], "k2x1": [2, 4, 1, 3] };
-const gridHoch = (g) => GRIDS[g][3] || 1;
-const gridCount = (g) => { const [c, r, b] = GRIDS[g]; return b + (r - b * gridHoch(g)) * c; };
-// Position eines Kastens (für die Beschriftung in den Einstellungen)
-function boxPos(g, i) {
-  const [c, , b] = GRIDS[g], h = gridHoch(g);
-  if (i < b) return { zeile: i * h + 1, spalte: null, hoch: h };
-  const j = i - b;
-  return { zeile: b * h + Math.floor(j / c) + 1, spalte: j % c + 1 };
-}
-const PAGE_IDS = ["gleiten", "thermik", "karte", "luftraum", "info"];   // Reihenfolge der Seiten im Flugmodus
 // cat = Farbe des Symbols (vert = Steigen, alt = Höhe, move = Bewegung, sonst Zeit/System); bar = Steigbalken am Rand
 const INSTRUMENTS = {
   climb:    { name: "Steigen", long: "Aktuelles Steigen", unit: "m/s", cat: "vert", bar: true },
@@ -1656,29 +1903,11 @@ const ICONS = {
 const iconSvg = (id) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[id] || ""}</svg>`;
 const DEFAULT_SETTINGS = {
   intWin: 16, glideWin: 10, glideMax: 60, avgWin: 10, wake: true, pilot: "", glider: "", terrRadius: 30, theme: "auto", hochformat: true,
-  pages: {
-    gleiten: { grid: "2x3", boxes: ["climb", "climbAvg", "agl", "glide", "speedAvg", "recTime"] },
-    thermik: { grid: "2x4b", boxes: ["climb", "climbAvg", "altGps", "agl", "thermGain", "wind", "recTime"] },
-    karte: { grid: "k2x2", boxes: ["karte", "altGps", "climb", "climbAvg", "agl"] },
-    luftraum: { grid: "k2x1", boxes: ["luftraum", "altGps", "clock"] },
-    info: { grid: "2x3", boxes: ["agl", "gpsQual", "altMax", "recTime", "clock", "conn"] },
-  },
+  seiten: Seiten.standard(),   // Flugseiten in der Reihenfolge des Flugmodus
 };
 const SET_KEY = "flugapp.settings.v1";
 const clampInt = (v, lo, hi, def) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : def; };
-const FILL_ORDER = Object.keys(INSTRUMENTS).filter(k => !INSTRUMENTS[k].karte);
-
-function normalizePage(p, def) {
-  const grid = p && GRIDS[p.grid] ? p.grid : def.grid;
-  const n = gridCount(grid);
-  const src = p && Array.isArray(p.boxes) ? p.boxes : def.boxes;
-  const boxes = [];
-  for (let i = 0; i < n; i++) {
-    const id = src[i] in INSTRUMENTS ? src[i] : (def.boxes[i] || FILL_ORDER.find(k => !boxes.includes(k)) || "clock");
-    boxes.push(id);
-  }
-  return { grid, boxes };
-}
+const instrumentGueltig = (i) => Object.prototype.hasOwnProperty.call(INSTRUMENTS, i);
 function normalizeSettings(s) {
   const d = DEFAULT_SETTINGS;
   s = s && typeof s === "object" ? s : {};
@@ -1693,8 +1922,8 @@ function normalizeSettings(s) {
     terrRadius: clampInt(s.terrRadius, 5, 100, d.terrRadius),
     theme: ["auto", "light", "dark"].includes(s.theme) ? s.theme : d.theme,
     hochformat: s.hochformat === undefined ? d.hochformat : !!s.hochformat,
-    // die frühere Seite "flug" wird nicht übernommen: Gleiten und Thermik starten mit den neuen Standardkästen
-    pages: Object.fromEntries(PAGE_IDS.map(pid => [pid, normalizePage(s.pages && s.pages[pid], d.pages[pid])])),
+    // frühere feste Raster (pages) werden einmal in freie Seiten übersetzt
+    seiten: Seiten.normalisiere(s.seiten, instrumentGueltig) || Seiten.ausAlt(s.pages, instrumentGueltig),
   };
 }
 let settings = (() => { try { return normalizeSettings(JSON.parse(lsGet(SET_KEY) || "null")); } catch (e) { return normalizeSettings(null); } })();
@@ -1803,9 +2032,7 @@ function kreisTick(now) {
 
 /* Einstellungen: Tabelle → Eingabefelder. f = Faktor für die Anzeige (z. B. Anteil → %) */
 const WIND_FELDER = [
-  { h: "Automatischer Seitenwechsel" },
-  { g: "seite", k: "autoWechsel", t: "Seite beim Kreisen automatisch wechseln (Gleiten ↔ Thermik)", opts: [["true", "ein"], ["false", "aus (nur wischen)"]] },
-  { g: "seite", k: "eintritt", t: "Zur Thermik-Seite wechseln", opts: [["beginn", "sobald „Kreisen beginnt“ (früh)"], ["vollkreis", "erst nach dem ersten vollen Kreis"]] },
+  { h: "Automatischer Seitenwechsel (Auslöser: Einstellungen → Flugseiten → Seiten bearbeiten)" },
   { g: "seite", k: "wechselHaltS", t: "Nach Wechsel der Drehrichtung Thermik halten (s)", step: 5 },
   { g: "seite", k: "achterSperreS", t: "Nach Achtern nur mit vollem Kreis zur Thermik (s)", step: 10 },
   { h: "Anzeige" },
@@ -1868,7 +2095,7 @@ function applyWindSettings() {
 $("cfg-wind").addEventListener("change", (e) => {
   const t = e.target, g = t.dataset.wg, k = t.dataset.wk;
   if (!g || !KW_OK) return;
-  e.stopPropagation();   // nicht an onSettingsChange (Seiten-Anordnung) weiterreichen
+  e.stopPropagation();   // bleibt in diesem Abschnitt
   const neu = Object.assign({}, windSet[g]), w = feldWert(t);
   if (w !== undefined) neu[k] = w;
   windSet[g] = g === "kreis" ? Kreisen.normalisiere(neu) : g === "seite" ? Kreisen.normalisiereSeite(neu) : Wind.normalisiere(neu);
@@ -2010,7 +2237,7 @@ function saveSlSettings() { lsSet(SL_KEY, JSON.stringify(slSet)); if (slDet) slD
 $("cfg-sl").addEventListener("change", (e) => {
   const t = e.target, k = t.dataset.sk;
   if (!k || !SL_OK) return;
-  e.stopPropagation();   // nicht an onSettingsChange (Seiten-Anordnung) weiterreichen
+  e.stopPropagation();   // bleibt in diesem Abschnitt
   const neu = Object.assign({}, slSet), w = feldWert(t);
   if (w !== undefined) neu[k] = w;
   slSet = StartLandung.normalisiere(neu);
@@ -2073,6 +2300,7 @@ function computeThermGain(now, noData) {
   return { text: DASH, sub: "nur in der Thermik", stale: noData };
 }
 function renderPhaseBar() {
+  if (!$("phaseBar")) return;   // die Seite mit der Phasenzeile wurde gelöscht
   if (!KW_OK) { setText("phaseMain", "Kreiserkennung nicht geladen"); return; }
   const z = kreisDet.getZustand(), bar = $("phaseBar");
   const kreisen = z.phase === "kreisen";
@@ -2188,26 +2416,39 @@ function lineRate(now) {
 }
 
 /* ---------- Seiten aufbauen ---------- */
-const pageRefs = Object.fromEntries(PAGE_IDS.map(pid => [pid, []]));
-function buildInstrumentPage(pid) {
-  const cfg = settings.pages[pid];
-  const [cols, rows, breit] = GRIDS[cfg.grid], hoch = gridHoch(cfg.grid);
-  const grid = document.querySelector("#page-" + pid + " .igrid");
-  grid.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
-  grid.style.gridTemplateRows = `repeat(${rows}, minmax(0, 1fr))`;
-  grid.innerHTML = "";
-  for (const r of pageRefs[pid]) if (r.karte) karteAbbauen(r);
-  pageRefs[pid] = cfg.boxes.map((id, i) => {
-    const def = INSTRUMENTS[id];
+let pageRefs = {};
+const seitenIndex = (id) => settings.seiten.findIndex(s => s.id === id);
+const rollenIndex = (rolle) => settings.seiten.findIndex(s => s.rolle === rolle);
+const rasterStil = (grid, s) => { grid.style.gridTemplateColumns = `repeat(${s.cols}, minmax(0, 1fr))`; grid.style.gridTemplateRows = `repeat(${s.rows}, minmax(0, 1fr))`; };
+const lage = (el, t) => { el.style.gridColumn = (t.x + 1) + " / span " + t.w; el.style.gridRow = (t.y + 1) + " / span " + t.h; };
+// Alle Flugseiten und die Reiter darunter neu aufbauen
+function buildFlugSeiten() {
+  const vorher = $("fListe").querySelector(".on"), merke = vorher ? vorher.dataset.id : null;
+  for (const pid in pageRefs) for (const r of pageRefs[pid]) if (r.karte) karteAbbauen(r);
+  pageRefs = {};
+  $("swiper").innerHTML = settings.seiten.map(s => `<section class="fpage${s.phase ? " mitphase" : ""}" id="fp-${s.id}">`
+    + (s.phase ? '<div class="phasebar" id="phaseBar"><span class="pdot"></span><span id="phaseMain">Gleiten</span><span class="psub" id="phaseSub"></span></div>' : "")
+    + '<div class="igrid"></div></section>').join("");
+  $("fListe").innerHTML = settings.seiten.map((s, i) => `<button type="button" data-fp="${i}" data-id="${s.id}">${esc(s.name)}</button>`).join("");
+  for (const s of settings.seiten) buildInstrumentPage(s);
+  flyIndex = Math.max(0, Math.min(settings.seiten.length - 1, merke && seitenIndex(merke) >= 0 ? seitenIndex(merke) : flyIndex));
+  markFlyTab();
+}
+function buildInstrumentPage(seite) {
+  const pid = seite.id;
+  const grid = document.querySelector("#fp-" + pid + " .igrid");
+  rasterStil(grid, seite);
+  pageRefs[pid] = seite.tiles.map((t) => {
+    const id = t.i, def = INSTRUMENTS[id];
     if (def.karte) {   // Karte: eigener Aufbau (Canvas, Zoomknöpfe, Zielleiste)
       const r = karteKasten(pid, id, def.karte);
-      if (i < breit) { r.el.style.gridColumn = "1 / -1"; r.el.style.gridRow = "span " + hoch; }
+      lage(r.el, t);
       grid.appendChild(r.el);
       return r;
     }
     const el = document.createElement("div");
     el.className = "ibox" + (def.cls ? " " + def.cls : "") + (def.bar ? " hasbar" : "");
-    if (i < breit) { el.style.gridColumn = "1 / -1"; if (hoch > 1) el.style.gridRow = "span " + hoch; }   // breiter Kasten über alle Spalten
+    lage(el, t);
     el.dataset.cat = def.cat || "";
     // Wind: Einheit klein hinter der Zahl, daneben der Pfeil (oben im Bild = Bezugsrichtung, siehe Beschriftung darunter)
     const windTeil = id === "wind" ? `<span class="wpf aus"><svg viewBox="-50 -50 100 100" aria-hidden="true">
@@ -2279,6 +2520,7 @@ if (!["start", "logbuch", "einst"].includes(activeTab)) activeTab = "start";
 let flyIndex = 0;
 function showTab(t) {
   if (t === "fly" && !rec.active) t = "start";   // Fluganzeige nur während eines Flugs
+  if (t === "fly" && ed) edSchliessen(true);      // Flug beginnt während des Bearbeitens: Änderungen übernehmen
   if (activeTab === "logbuch" && t !== "logbuch") fbAbspielen(false);
   activeTab = t;
   if (t === "start" || t === "einst" || t === "logbuch") lsSet("flugapp.tab", t);
@@ -2299,7 +2541,17 @@ function showTab(t) {
   if (t === "einst") buildKarteSettingsUI();
   render();
 }
-function markFlyTab() { document.querySelectorAll("#ftabs button[data-fp]").forEach(b => b.classList.toggle("on", +b.dataset.fp === flyIndex)); }
+function markFlyTab() {
+  const liste = $("fListe");
+  liste.querySelectorAll("button").forEach(b => {
+    const an = +b.dataset.fp === flyIndex;
+    b.classList.toggle("on", an);
+    if (an && liste.clientWidth) {   // bei vielen Seiten den aktiven Reiter sichtbar halten
+      if (b.offsetLeft - liste.offsetLeft < liste.scrollLeft) liste.scrollLeft = b.offsetLeft - liste.offsetLeft;
+      else if (b.offsetLeft - liste.offsetLeft + b.offsetWidth > liste.scrollLeft + liste.clientWidth) liste.scrollLeft = b.offsetLeft - liste.offsetLeft + b.offsetWidth - liste.clientWidth;
+    }
+  });
+}
 function goFlyPage(i) {
   const sw = $("swiper");
   flyIndex = i; markFlyTab();
@@ -2316,25 +2568,30 @@ document.querySelectorAll("#tabs button").forEach(b => b.addEventListener("click
   if (b.dataset.tab === "logbuch" && activeTab === "logbuch") fbZurueck(true);
   showTab(b.dataset.tab);
 }));
-document.querySelectorAll("#ftabs button[data-fp]").forEach(b => b.addEventListener("click", () => goFlyPage(+b.dataset.fp)));
+$("fListe").addEventListener("click", (e) => { const b = e.target.closest("button[data-fp]"); if (b) goFlyPage(+b.dataset.fp); });
 $("btnMenu").addEventListener("click", () => showTab("start"));
 $("btnDebug").addEventListener("click", () => showTab("debug"));
 $("btnDebugZurueck").addEventListener("click", () => showTab("einst"));
 
-/* Automatischer Seitenwechsel Gleiten ↔ Thermik: nur beim Wechsel der Phase (Wischen bleibt bis zum nächsten Wechsel gültig).
-   Nach der Thermik zurück auf die Seite vor dem Kreisen (z. B. „Karte“), sonst auf „Gleiten“.
+/* Automatischer Seitenwechsel: nur beim Wechsel der Phase (Wischen bleibt bis zum nächsten Wechsel gültig).
+   Beim Kreisen auf die Seite mit der Rolle "thermik", danach zurück auf die Seite davor, sonst auf die Seite mit der Rolle "gleiten".
    Hängt an der globalen FlugPhase, wie ein späterer Abonnent es auch täte. */
 (() => {
   let letzterModus = FlugPhase.wert.modus;
-  const THERMIK = PAGE_IDS.indexOf("thermik");
-  let vorseite = null;   // Seite beim Wechsel auf Thermik
+  let vorseite = null;   // id der Seite beim Wechsel auf Thermik
   FlugPhase.abonnieren((p) => {
     if (p.modus === letzterModus) return;
     letzterModus = p.modus;
-    if (!windSet.seite || !windSet.seite.autoWechsel) return;
+    const thermik = rollenIndex("thermik");
+    if (!windSet.seite || !windSet.seite.autoWechsel || thermik < 0) return;
     let ziel;
-    if (p.modus === "thermik") { vorseite = flyIndex !== THERMIK ? flyIndex : null; ziel = THERMIK; }
-    else { ziel = vorseite !== null ? vorseite : PAGE_IDS.indexOf("gleiten"); vorseite = null; }
+    if (p.modus === "thermik") { vorseite = flyIndex !== thermik ? settings.seiten[flyIndex].id : null; ziel = thermik; }
+    else {
+      ziel = vorseite !== null ? seitenIndex(vorseite) : -1;
+      if (ziel < 0) ziel = rollenIndex("gleiten");
+      if (ziel < 0) ziel = flyIndex !== thermik ? flyIndex : thermik === 0 ? Math.min(1, settings.seiten.length - 1) : 0;
+      vorseite = null;
+    }
     if (activeTab === "fly") { if (flyIndex !== ziel) goFlyPage(ziel); }
     else flyIndex = ziel;   // beim Zurückkehren zur Fluganzeige auf der passenden Seite
   });
@@ -2351,7 +2608,7 @@ async function startFlight(resume) {
   showFly();
 }
 function showFly() {
-  flyIndex = phasenwahl && phasenwahl.getZustand().modus === "thermik" ? 1 : 0;
+  flyIndex = phasenwahl && phasenwahl.getZustand().modus === "thermik" ? Math.max(0, rollenIndex("thermik")) : 0;
   showTab("fly");
 }
 $("btnFlight").addEventListener("click", () => startFlight(null));
@@ -2367,7 +2624,7 @@ $("btnEndFlight").addEventListener("click", async () => {
 
 /* ---------- Gesten abfangen: kein Zoomen, kein Ziehen ausserhalb der Scrollbereiche ---------- */
 document.addEventListener("touchmove", (e) => {
-  if (!e.target.closest || !e.target.closest(".page.scroll, .sview, #raw, textarea, .swiper")) e.preventDefault();
+  if (!e.target.closest || !e.target.closest(".page.scroll, .sview, #raw, textarea, .swiper, .fliste, .edtabs, .blatt")) e.preventDefault();
 }, { passive: false });
 document.addEventListener("gesturestart", (e) => e.preventDefault());
 document.addEventListener("dblclick", (e) => e.preventDefault());
@@ -2393,7 +2650,7 @@ function render() {
 
   kreisTick(now);   // Kreisende auch ohne neue Daten (Datenlücke) erkennen
   if (activeTab === "fly" && !rec.active) { showTab("start"); return; }   // Flug zu Ende: weg von der Fluganzeige
-  if (activeTab === "fly") { for (const pid of PAGE_IDS) renderInstrumentPage(pid, now, noData); renderPhaseBar(); }
+  if (activeTab === "fly") { for (const s of settings.seiten) renderInstrumentPage(s.id, now, noData); renderPhaseBar(); }
   if (activeTab === "start") renderStart(now);
   if (activeTab === "logbuch") fbRender();
   if (activeTab === "debug") {
@@ -2471,34 +2728,11 @@ function buildSettingsUI() {
   $("setTheme").value = settings.theme;
   $("setHochformat").checked = settings.hochformat;
   $("appVer").textContent = APP_VERSION;
-  for (const pid of PAGE_IDS) {
-    const host = $("cfg-" + pid);
-    const cfg = settings.pages[pid];
-    const gridOpts = Object.keys(GRIDS).map(g => {
-      const [c, r, b] = GRIDS[g], h = gridHoch(g);
-      const txt = h > 1 ? `grosser Kasten oben (für die Karte) + ${c} × ${r - b * h} Kästen`
-        : b ? `${c} × ${r}, oberster Kasten breit (${gridCount(g)} Kästen)` : `${c} × ${r} (${c} Spalte${c > 1 ? "n" : ""}, ${r} Zeile${r > 1 ? "n" : ""})`;
-      return `<option value="${g}"${g === cfg.grid ? " selected" : ""}>${txt}</option>`;
-    }).join("");
-    const instOpts = (sel) => Object.keys(INSTRUMENTS).map(k => `<option value="${k}"${k === sel ? " selected" : ""}>${esc(INSTRUMENTS[k].long)}</option>`).join("");
-    const [cols] = GRIDS[cfg.grid];
-    host.innerHTML = `<label class="hint">Raster (Spalten × Zeilen)</label><select data-grid="${pid}">${gridOpts}</select>
-      <div class="boxsel">${cfg.boxes.map((id, i) => { const ps = boxPos(cfg.grid, i); return `<div><label>Kasten ${i + 1} (${ps.hoch > 1 ? "gross, oben" : "Zeile " + ps.zeile + (ps.spalte ? ", Spalte " + ps.spalte : ", ganze Breite")})</label>
-      <select data-box="${pid}" data-i="${i}">${instOpts(id)}</select></div>`; }).join("")}</div>`;
-  }
+  buildSeitenListe();
 }
-function onSettingsChange(e) {
-  const t = e.target;
-  if (t.dataset.grid) {
-    const pid = t.dataset.grid;
-    settings.pages[pid] = normalizePage({ grid: t.value, boxes: settings.pages[pid].boxes }, DEFAULT_SETTINGS.pages[pid]);
-    saveSettings(); buildSettingsUI(); buildInstrumentPage(pid);
-  } else if (t.dataset.box) {
-    settings.pages[t.dataset.box].boxes[+t.dataset.i] = t.value;
-    saveSettings(); buildInstrumentPage(t.dataset.box);
-  }
+function buildSeitenListe() {
+  $("seitenListe").innerHTML = settings.seiten.map(s => `<button type="button" class="srow" data-edit="${s.id}"><span class="stxt">${esc(s.name)}</span><span class="sval">${s.tiles.length} ${s.tiles.length === 1 ? "Kachel" : "Kacheln"}</span></button>`).join("");
 }
-$("page-einst").addEventListener("change", onSettingsChange);
 function bindNumber(id, key, lo, hi) {
   $(id).addEventListener("change", () => {
     settings[key] = clampInt($(id).value, lo, hi, DEFAULT_SETTINGS[key]);
@@ -2518,9 +2752,299 @@ $("btnDefaults").addEventListener("click", () => {
   if (!confirm("Alle Anzeige- und Berechnungs-Einstellungen auf Standard zurücksetzen?")) return;
   const keep = { pilot: settings.pilot, glider: settings.glider };
   settings = normalizeSettings(Object.assign(JSON.parse(JSON.stringify(DEFAULT_SETTINGS)), keep));
-  saveSettings(); buildSettingsUI(); for (const pid of PAGE_IDS) buildInstrumentPage(pid); applyTheme(); applyOrientation();
+  saveSettings(); buildSettingsUI(); flyIndex = 0; buildFlugSeiten(); applyTheme(); applyOrientation();
+  if (KW_OK) { windSet.seite = Kreisen.normalisiereSeite(Object.assign({}, windSet.seite, { autoWechsel: true, eintritt: "beginn" })); saveWindSettings(); applyWindSettings(); }
 });
 $("btnResetMax").addEventListener("click", () => { maxAlt = null; });
+
+/* ---------- Flugseiten bearbeiten (Wackelmodus) ----------
+   Arbeitet auf einer Kopie: „Fertig“ übernimmt, „Abbrechen“ verwirft. Ziehen beginnt mit dem Finger nach kurzem Halten
+   (sonst wischt man zur nächsten Seite), mit der Maus sofort. Die Griffe an den Rändern ändern die Grösse. */
+const HALTE_MS = 280;
+const ED_HINWEIS = "Halten und ziehen verschiebt · Rand ziehen ändert die Grösse · Antippen wählt das Instrument";
+const BEISPIEL = { climb: "+1,8", climbAvg: "+1,2", altGps: "1874", altMax: "2105", agl: "642", speed: "38", glide: "8,4", course: "214", gpsQual: "11",
+                   clock: "14:07", recTime: "0:42", conn: "OK", wind: "12", thermGain: "+310", speedAvg: "36", ziel: "4,2" };
+let ed = null;   // {seiten, auto: {an, eintritt}, i, vorher, zug, hinweisT}
+const edKopie = (x) => JSON.parse(JSON.stringify(x));
+const edStand = () => JSON.stringify([ed.seiten, ed.auto]);
+const edSeite = () => ed.seiten[ed.i];   // undefined = die „+“-Seite am Ende
+function edOeffnen(id) {
+  const a = windSet.seite || {};
+  ed = { seiten: edKopie(settings.seiten), auto: { an: !!a.autoWechsel, eintritt: a.eintritt === "vollkreis" ? "vollkreis" : "beginn" }, i: 0, zug: null };
+  ed.vorher = edStand();
+  ed.i = Math.max(0, ed.seiten.findIndex(s => s.id === id));
+  $("editor").classList.add("an");
+  edBauen();
+}
+function edSchliessen(uebernehmen) {
+  if (!ed) return;
+  edZugEnde(null);
+  if (uebernehmen && edStand() !== ed.vorher) {
+    settings.seiten = Seiten.normalisiere(ed.seiten, instrumentGueltig) || Seiten.standard();
+    saveSettings();
+    if (KW_OK) {
+      windSet.seite = Kreisen.normalisiereSeite(Object.assign({}, windSet.seite, { autoWechsel: ed.auto.an, eintritt: ed.auto.eintritt }));
+      saveWindSettings(); applyWindSettings(); buildWindSettingsUI();
+    }
+    buildFlugSeiten(); buildSeitenListe();
+  }
+  ed = null;
+  $("editor").classList.remove("an"); $("edBlatt").classList.remove("an");
+  $("edSwiper").innerHTML = "";
+}
+function edHinweis(text) {
+  if (!ed) return;
+  clearTimeout(ed.hinweisT);
+  const h = $("edHinweis");
+  h.textContent = text || ED_HINWEIS; h.className = text ? "warn" : "";
+  if (text) ed.hinweisT = setTimeout(() => edHinweis(""), 3500);
+}
+function edKachel(t, n) {
+  const def = INSTRUMENTS[t.i], el = document.createElement("div");
+  el.className = "ibox" + (def.karte ? " edkarte" + (def.karte === "luft" ? " luft" : "") : (def.cls ? " " + def.cls : ""));
+  el.dataset.cat = def.cat || ""; el.dataset.n = n;
+  el.innerHTML = `<button type="button" class="edx" aria-label="${esc(def.name)} entfernen">✕</button>`
+    + (def.karte ? `<b>${esc(def.name)}</b>`
+      : `<div class="lbl"><span class="ic">${iconSvg(t.i)}</span><span class="name">${esc(def.name)}</span></div><div class="val"><span class="num">${BEISPIEL[t.i] || "–"}</span></div><div class="sub">${esc(def.unit)}</div>`)
+    + ["l", "r", "o", "u"].map(k => `<span class="eh ${k}" data-rand="${k}"></span>`).join("");
+  lage(el, t);
+  return el;
+}
+function edRasterFuellen(grid, s) {
+  rasterStil(grid, s);
+  grid.innerHTML = "";
+  for (const f of Seiten.leereFelder(s)) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "edleer"; b.textContent = "+"; b.dataset.x = f.x; b.dataset.y = f.y;
+    b.setAttribute("aria-label", "Kachel hinzufügen");
+    lage(b, { x: f.x, y: f.y, w: 1, h: 1 });
+    grid.appendChild(b);
+  }
+  s.tiles.forEach((t, n) => grid.appendChild(edKachel(t, n)));
+}
+function edBauen() {
+  const sw = $("edSwiper");
+  sw.innerHTML = "";
+  for (const s of ed.seiten) {
+    const p = document.createElement("section");
+    p.className = "fpage" + (s.phase ? " mitphase" : "");
+    p.innerHTML = (s.phase ? '<div class="edphase">● Flugphase (feste Zeile)</div>' : "") + '<div class="igrid"></div>';
+    sw.appendChild(p);
+    edRasterFuellen(p.querySelector(".igrid"), s);
+  }
+  const neu = document.createElement("section");
+  neu.className = "fpage edneu";
+  const voll = ed.seiten.length >= Seiten.MAX_SEITEN;
+  neu.innerHTML = `<button type="button" id="edPlus" aria-label="Neue Seite"${voll ? " disabled" : ""}>+</button><b>${voll ? "Mehr als " + Seiten.MAX_SEITEN + " Seiten gehen nicht" : "Neue Seite"}</b>
+    <button type="button" class="secondary" id="edStandard">Standard-Seiten wiederherstellen</button>`;
+  sw.appendChild(neu);
+  ed.i = Math.max(0, Math.min(ed.seiten.length, ed.i));
+  ed.springt = null;
+  sw.scrollLeft = ed.i * sw.clientWidth;
+  edLeisten();
+  edHinweis("");
+}
+// Seite ed.i nach einer Änderung neu zeichnen
+function edNeuZeichnen() {
+  edRasterFuellen($("edSwiper").children[ed.i].querySelector(".igrid"), edSeite());
+  edLeisten();
+}
+function edLeisten() {
+  const s = edSeite();
+  $("edTabs").innerHTML = ed.seiten.map((p, i) => `<button type="button" data-i="${i}" class="${i === ed.i ? "on" : ""}">${esc(p.name)}</button>`).join("")
+    + `<button type="button" data-i="${ed.seiten.length}" class="${s ? "" : "on"}" aria-label="Neue Seite">+</button>`;
+  const an = $("edTabs").querySelector(".on"), t = $("edTabs");
+  if (an) t.scrollLeft = an.offsetLeft - (t.clientWidth - an.offsetWidth) / 2;
+  for (const id of ["edZeile1", "edZeile2"]) $(id).classList.toggle("aus", !s);
+  $("edHinweis").style.visibility = s ? "" : "hidden";
+  const name = $("edName");
+  name.disabled = !s;
+  if (document.activeElement !== name) name.value = s ? s.name : "Neue Seite";
+  if (!s) return;
+  $("edAuto").value = s.rolle === "thermik" ? (ed.auto.an ? "thermik-" + ed.auto.eintritt : "") : s.rolle;
+  $("edAuto").disabled = !KW_OK;
+  setText("edCols", String(s.cols)); setText("edRows", String(s.rows));
+  document.querySelectorAll("#edZeile2 button[data-r]").forEach(b => {
+    const v = s[b.dataset.r] + +b.dataset.d, max = b.dataset.r === "cols" ? Seiten.MAX_COLS : Seiten.MAX_ROWS;
+    b.disabled = v < 1 || v > max;
+  });
+  $("edLoeschen").disabled = ed.seiten.length < 2;
+}
+function edGeheZu(i, sanft) {
+  ed.i = i;
+  const sw = $("edSwiper");
+  // beim sanften Sprung zählen die Seiten unterwegs nicht (sonst träfe „Löschen“ währenddessen die falsche Seite)
+  ed.springt = sanft && Math.abs(sw.scrollLeft - i * sw.clientWidth) > 1 ? i : null;
+  if (sanft) sw.scrollTo({ left: i * sw.clientWidth, behavior: "smooth" }); else sw.scrollLeft = i * sw.clientWidth;
+  edLeisten();
+}
+$("edSwiper").addEventListener("scroll", () => {
+  if (!ed || ed.zug) return;
+  const sw = $("edSwiper"), x = sw.scrollLeft / Math.max(1, sw.clientWidth), i = Math.round(x);
+  if (ed.springt !== null) { if (Math.abs(x - ed.springt) < 0.05) ed.springt = null; return; }
+  if (i !== ed.i && Math.abs(x - i) < 0.05) { ed.i = i; document.activeElement.blur(); edLeisten(); }
+}, { passive: true });
+
+/* Instrument wählen: n = Kachel, n < 0 = neues Feld (x, y) */
+function edWaehlen(n, x, y) {
+  const s = edSeite(), jetzt = n >= 0 ? s.tiles[n].i : null;
+  ed.wahl = { n, x, y };
+  $("edWahl").innerHTML = Object.keys(INSTRUMENTS).map(k => `<button type="button" data-i="${k}" class="${k === jetzt ? "on" : ""}">${iconSvg(k)}<span>${esc(INSTRUMENTS[k].name)}</span></button>`).join("");
+  $("edEntfernen").style.display = n >= 0 ? "" : "none";
+  $("edBlatt").classList.add("an");
+}
+function edAendern(erg) {
+  if (!erg.ok) { edHinweis(erg.grund); return; }
+  ed.seiten[ed.i] = erg.seite;
+  edNeuZeichnen();
+}
+$("edBlatt").addEventListener("click", (e) => {
+  if (e.target === $("edBlatt") || e.target.closest("#edBlattZu")) { $("edBlatt").classList.remove("an"); return; }
+  const b = e.target.closest("button");
+  if (!b) return;
+  const w = ed.wahl;
+  $("edBlatt").classList.remove("an");
+  if (b.id === "edEntfernen") edAendern({ ok: true, seite: Seiten.entferne(edSeite(), w.n) });
+  else edAendern(Seiten.setze(edSeite(), w.n, b.dataset.i, w.x, w.y));
+});
+
+/* Zeiger: Kachel ziehen, Grösse am Rand ändern, Reiter verschieben */
+function edFeld(grid, s, px, py) {
+  const r = grid.getBoundingClientRect();
+  const f = (v, breite, n) => Math.min(n - 1, Math.max(0, Math.floor(v / ((breite + 4) / n))));
+  return { x: f(px - r.left, r.width, s.cols), y: f(py - r.top, r.height, s.rows) };
+}
+function edHeben(z) {
+  clearTimeout(z.timer);
+  z.aktiv = true;
+  z.el.classList.add(z.art === "groesse" ? "zieht" : "heben");
+  try { if (z.finger && navigator.vibrate) navigator.vibrate(20); } catch (e) {}
+}
+function edZugStart(e) {
+  if (!ed || ed.zug || e.button > 0) return;
+  const finger = e.pointerType !== "mouse";
+  const rand = e.target.closest(".eh"), kachel = e.target.closest("#edSwiper .ibox"), reiter = e.target.closest("#edTabs button");
+  if (e.target.closest(".edx")) return;
+  const z = { id: e.pointerId, x: e.clientX, y: e.clientY, finger, aktiv: false };
+  if (kachel) {
+    const grid = kachel.parentElement, s = edSeite(), n = +kachel.dataset.n, f = edFeld(grid, s, e.clientX, e.clientY);
+    Object.assign(z, { art: rand ? "groesse" : "kachel", el: kachel, grid, n, rand: rand && rand.dataset.rand, ausgang: edKopie(s),
+                       dx: f.x - s.tiles[n].x, dy: f.y - s.tiles[n].y });
+  } else if (reiter && +reiter.dataset.i < ed.seiten.length) Object.assign(z, { art: "reiter", el: reiter, n: +reiter.dataset.i });
+  else return;
+  ed.zug = z;
+  if (rand) { e.preventDefault(); edHeben(z); }
+  else if (finger) z.timer = setTimeout(() => edHeben(z), HALTE_MS);
+}
+function edZiele(e) {
+  const z = ed.zug, hit = document.elementsFromPoint(e.clientX, e.clientY).find(x => x !== z.el && !z.el.contains(x) && x.matches("#edSwiper .ibox, #edSwiper .edleer, #edTabs button"));
+  if (!hit) return null;
+  return (z.art === "reiter") === !!hit.closest("#edTabs") ? hit : null;
+}
+function edZugBewegen(e) {
+  const z = ed && ed.zug;
+  if (!z || e.pointerId !== z.id) return;
+  const weit = Math.hypot(e.clientX - z.x, e.clientY - z.y);
+  if (!z.aktiv) {
+    if (z.finger) { if (weit > 10) { clearTimeout(z.timer); ed.zug = null; } return; }   // es wird gewischt
+    if (weit <= 6) return;
+    edHeben(z);
+  }
+  if (z.art === "groesse") {
+    const f = edFeld(z.grid, z.ausgang, e.clientX, e.clientY);
+    const erg = Seiten.groesse(z.ausgang, z.n, z.rand, f.x, f.y);
+    ed.seiten[ed.i] = erg.seite;
+    lage(z.el, erg.seite.tiles[z.n]);
+    z.belegt = erg.belegt;
+    if (erg.belegt) edHinweis("Dort ist belegt: Nachbarkachel zuerst verkleinern, verschieben oder entfernen");
+    return;
+  }
+  z.bewegt = true;
+  z.el.style.translate = `${e.clientX - z.x}px ${z.art === "reiter" ? 0 : e.clientY - z.y}px`;
+  document.querySelectorAll("#editor .ziel").forEach(x => x.classList.remove("ziel"));
+  const ziel = edZiele(e);
+  if (ziel) ziel.classList.add("ziel");
+}
+// e = null: abbrechen
+function edZugEnde(e) {
+  const z = ed && ed.zug;
+  if (!z || (e && e.pointerId !== z.id)) return;
+  clearTimeout(z.timer);
+  const abbruch = !e || e.type === "pointercancel";
+  const ziel = !abbruch && z.aktiv && z.art !== "groesse" ? edZiele(e) : null;
+  ed.zug = null;
+  z.el.classList.remove("heben", "zieht"); z.el.style.translate = "";
+  document.querySelectorAll("#editor .ziel").forEach(x => x.classList.remove("ziel"));
+  if (z.aktiv) ed.klickSperre = performance.now() + 350;   // der Klick nach dem Ziehen zählt nicht
+  if (z.art === "groesse") { if (abbruch) ed.seiten[ed.i] = z.ausgang; edNeuZeichnen(); return; }
+  if (abbruch || !z.aktiv || !z.bewegt) return;
+  if (z.art === "reiter") {
+    if (!ziel) return;
+    const nach = Math.min(ed.seiten.length - 1, +ziel.dataset.i);
+    const [s] = ed.seiten.splice(z.n, 1);
+    ed.seiten.splice(nach, 0, s);
+    ed.i = nach; edBauen();
+    return;
+  }
+  const s = edSeite();
+  // Feld unter dem Zeiger; auf die eigene alte Fläche zurück zählt auch (Kachel um weniger als ihre Grösse verschieben)
+  const r = z.grid.getBoundingClientRect();
+  if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+  const f = edFeld(z.grid, s, e.clientX, e.clientY);
+  edAendern(Seiten.ziehe(s, z.n, f.x, f.y, z.dx, z.dy));
+}
+$("editor").addEventListener("pointerdown", edZugStart);
+$("edSwiper").addEventListener("pointerdown", () => { if (ed) ed.springt = null; });   // selber wischen bricht einen Sprung ab
+window.addEventListener("pointermove", edZugBewegen);
+window.addEventListener("pointerup", edZugEnde);
+window.addEventListener("pointercancel", edZugEnde);
+// während des Ziehens mit dem Finger darf die Seite nicht mitscrollen (muss schon beim Berühren angemeldet sein)
+$("editor").addEventListener("touchmove", (e) => { if (ed && ed.zug && ed.zug.aktiv && e.cancelable) e.preventDefault(); }, { passive: false });
+$("editor").addEventListener("contextmenu", (e) => { if (e.target.tagName !== "INPUT") e.preventDefault(); });
+$("editor").addEventListener("click", (e) => {
+  if (!ed || e.target.closest("#edBlatt")) return;
+  if (ed.klickSperre > performance.now()) return;
+  const b = e.target.closest("button"), kachel = e.target.closest("#edSwiper .ibox");
+  if (b && b.classList.contains("edx")) edAendern({ ok: true, seite: Seiten.entferne(edSeite(), +kachel.dataset.n) });
+  else if (b && b.classList.contains("edleer")) edWaehlen(-1, +b.dataset.x, +b.dataset.y);
+  else if (kachel) edWaehlen(+kachel.dataset.n);
+  else if (!b) return;
+  else if (b.closest("#edTabs")) edGeheZu(+b.dataset.i, true);
+  else if (b.id === "edFertig") edSchliessen(true);
+  else if (b.id === "edAbbrechen") { if (edStand() === ed.vorher || confirm("Änderungen verwerfen?")) edSchliessen(false); }
+  else if (b.id === "edPlus") { if (ed.seiten.length < Seiten.MAX_SEITEN) { ed.seiten.push(Seiten.neueSeite(ed.seiten)); ed.i = ed.seiten.length - 1; edBauen(); } }
+  else if (b.id === "edStandard") {
+    if (!confirm("Alle Flugseiten und den Autowechsel auf Standard zurücksetzen?")) return;
+    ed.seiten = Seiten.standard(); ed.auto = { an: true, eintritt: "beginn" }; ed.i = 0; edBauen();
+  } else if (b.id === "edLoeschen") {
+    if (ed.seiten.length < 2 || !confirm("Seite „" + edSeite().name + "“ löschen?")) return;
+    ed.seiten.splice(ed.i, 1); ed.i = Math.min(ed.i, ed.seiten.length - 1); edBauen();
+  } else if (b.dataset.r) {
+    const s = edSeite(), neu = { cols: s.cols, rows: s.rows };
+    neu[b.dataset.r] += +b.dataset.d;
+    const erg = Seiten.raster(s, neu.cols, neu.rows);
+    if (erg.entfernt.length && !confirm("Dafür ist kein Platz mehr: " + erg.entfernt.map(i => INSTRUMENTS[i].name).join(", ") + ". Entfernen?")) return;
+    edAendern(erg);
+  }
+});
+$("edAuto").addEventListener("change", () => {
+  const s = edSeite(), v = $("edAuto").value, rolle = v.startsWith("thermik") ? "thermik" : v;
+  if (rolle) for (const p of ed.seiten) if (p.rolle === rolle) p.rolle = "";
+  s.rolle = rolle;
+  if (rolle === "thermik") ed.auto = { an: true, eintritt: v.slice("thermik-".length) };
+  if (!ed.seiten.some(p => p.rolle === "thermik")) ed.auto.an = false;
+  edLeisten();
+});
+$("edName").addEventListener("input", () => {
+  const s = edSeite();
+  if (!s) return;
+  s.name = $("edName").value.slice(0, 14) || "Seite";
+  const b = $("edTabs").children[ed.i];
+  if (b) b.textContent = s.name;
+});
+$("btnSeitenEdit").addEventListener("click", () => edOeffnen(null));
+$("seitenListe").addEventListener("click", (e) => { const b = e.target.closest("[data-edit]"); if (b) edOeffnen(b.dataset.edit); });
+window.addEventListener("resize", () => { if (ed) edGeheZu(ed.i, false); });
 
 /* ---------- Einstellungen: Navigation wie in iOS ----------
    setStack = geöffnete Unterseiten (sv-…), unten die Kategorienliste. Antippen einer Zeile mit data-go schiebt die
@@ -2568,7 +3092,6 @@ $("page-einst").addEventListener("click", (e) => {
 const THEME_NAMEN = { auto: "Automatisch", light: "Hell", dark: "Dunkel" };
 function updateSettingsSummary() {
   setText("sumTheme", THEME_NAMEN[settings.theme] || "");
-  for (const pid of PAGE_IDS) { const n = gridCount(settings.pages[pid].grid); setText("sumP-" + pid, n + (n === 1 ? " Kasten" : " Kästen")); }
   setText("sumZiel", karteSet.ziel ? karteSet.ziel.name : "kein Ziel");
   setText("sumVer", APP_VERSION);
 }
@@ -3567,7 +4090,7 @@ function renderKarte(r, now, noData) {
   if (!KARTE_OK) { zeigeMsg("Karte nicht geladen"); return; }
   if (r.frei && !r.zeiger.size && performance.now() - r.frei.t > karteSet.rueckS * 1000) r.frei = null;   // zurück zur eigenen Position
   const sw = $("swiper"), stelle = sw.scrollLeft / Math.max(1, sw.clientWidth);
-  if (Math.abs(PAGE_IDS.indexOf(r.pid) - stelle) >= 1) return;   // Seite gerade nicht sichtbar
+  if (Math.abs(seitenIndex(r.pid) - stelle) >= 1) return;   // Seite gerade nicht sichtbar
   const W = r.cv.clientWidth, H = r.cv.clientHeight;
   if (!W || !H) return;
   const dpr = Math.min(3, window.devicePixelRatio || 1);
@@ -4619,7 +5142,7 @@ window.addEventListener("error", (e) => log("JS-Fehler: " + e.message + " (" + (
 window.addEventListener("unhandledrejection", (e) => log("Unbehandelter Fehler: " + errText(e.reason), "err"));
 
 /* ---------- Start ---------- */
-for (const pid of PAGE_IDS) buildInstrumentPage(pid);
+buildFlugSeiten();
 buildSettingsUI();
 buildWindSettingsUI();
 buildSlSettingsUI();

@@ -15,7 +15,7 @@ Online: <https://lototu-y4.github.io/Gleitschirmtrak/>
   - Während des Flugs stehen hier „Zur Fluganzeige“ und „Flug beenden“.
   - Ein unterbrochener Flug (z. B. nach einem Neuladen) wird hier zum Fortsetzen angeboten.
 - **Fluganzeige:**
-  - Seiten „Gleiten“, „Thermik“, „Karte“, „Luftraum“ und „Info“, durch seitliches Wischen oder über die Reiter unten zu wechseln.
+  - Standardmässig die Seiten „Gleiten“, „Thermik“, „Karte“, „Luftraum“ und „Info“ (änderbar, siehe „Flugseiten bearbeiten“), durch seitliches Wischen oder über die Reiter unten zu wechseln.
   - Beim Kreisen wechselt die Anzeige automatisch auf „Thermik“ und danach zurück auf die Seite davor, also z. B. „Gleiten“ oder „Karte“ (siehe „Automatischer Seitenwechsel“). Wischen geht jederzeit und gilt bis zum nächsten automatischen Wechsel.
   - Die Seite „Info“ zeigt oben die Flugphase („Gleiten“, „Kreisen links/rechts“ mit Anzahl Kreise) und welche Seite die Automatik gerade wählt.
   - „Menü“ führt zurück zur Startseite, der Flug läuft dabei weiter.
@@ -26,11 +26,17 @@ Online: <https://lototu-y4.github.io/Gleitschirmtrak/>
   - „Sicherung“ (unter der Liste): alle Flüge als ZIP-Datei sichern und wieder laden. Oben steht ein Hinweis, solange Flüge nicht gesichert sind.
 - **Einstellungen:** Liste der Kategorien wie in iOS. Antippen öffnet die Unterseite, „‹ Zurück“ oder nochmaliges Tippen auf den Reiter führt zurück.
   - Darstellung: automatisch, hell oder dunkel, Wake Lock
-  - Flugseiten: Anordnung der Kästen je Seite (Gleiten, Thermik, Karte, Luftraum, Info), Max. Höhe zurücksetzen
+  - Flugseiten: „Seiten bearbeiten“ (siehe unten), Standard wiederherstellen, Max. Höhe zurücksetzen
   - Karte und Ziel: Wegpunkte, Ausrichtung, Spur
   - Berechnung, Wind und Kreiserkennung, Start und Landung (je mit eigenem „Standard wiederherstellen“)
   - Gelände und Karten offline speichern
   - App: Version, Offline-Cache und Cache-Version, Hinweis zum Speicher, Weg zur Sicherung, neueste Version laden
+- **Flugseiten bearbeiten** (Wackelmodus), „Fertig“ übernimmt, „Abbrechen“ verwirft:
+  - Kachel halten und ziehen: auf eine andere Kachel tauscht die Instrumente, auf freie Felder verschiebt sie. Mit der Maus ohne Halten.
+  - Am Rand einer Kachel ziehen ändert ihre Grösse, immer in ganzen Feldern. An belegten Feldern hält sie an.
+  - Antippen wählt ein anderes Instrument, „✕“ entfernt die Kachel, „+“ in einem freien Feld legt eine neue an. Karten brauchen mindestens 2 × 2 Felder.
+  - Je Seite: Name, Raster (1–4 Spalten, 1–8 Zeilen), Löschen und der Autowechsel (keiner, beim Kreisen ab Kreisbeginn, beim Kreisen ab dem ersten Vollkreis, nach der Thermik). Jede Rolle hat höchstens eine Seite.
+  - Seitlich wischen zeigt die nächste Seite, ganz am Ende legt „+“ eine neue an (höchstens 8). Die Reihenfolge ändert man durch Ziehen der Reiter unten.
 - **Debug:**
   - Ausführlicher Verbindungsstatus, Datenquellen und Rohdaten
   - Gespeicherte Aufzeichnungen mit Export als .txt und .igc, Hinweis „im Logbuch“, sonst Knopf „Ins Logbuch“
@@ -116,17 +122,17 @@ Die Phasenwahl entscheidet aus den Ereignissen der Kreiserkennung zwischen „th
   - Die Drehung entstand aus einem Richtungswechsel, oder in den letzten 120 s gab es ein Achter-Muster. Dann erst beim ersten vollen Kreis (360°).
   - Einstellung „erst nach dem ersten vollen Kreis“: immer erst bei 360°.
 - **Thermik → zurück:** sobald das Kreisen endet. Die Kreiserkennung hat da schon 8 s Geradeausflug abgewartet.
-  Zurück geht es auf die Seite, die vor dem Wechsel auf „Thermik“ offen war (z. B. „Karte“), sonst auf „Gleiten“.
+  Zurück geht es auf die Seite, die vor dem Wechsel auf „Thermik“ offen war (z. B. „Karte“), sonst auf die Seite mit der Rolle „Nach der Thermik“ (Standard: „Gleiten“).
 - **Wechsel der Drehrichtung im Bart:**
   - Die Thermik bleibt bis zu 30 s erhalten, bis in der neuen Richtung ein voller Kreis gelingt.
   - Kommt stattdessen ein weiterer Richtungswechsel oder läuft die Zeit ab, war es ein Achter (Soaring): zurück auf Gleiten und 120 s Achter-Sperre.
   - Geht es nach dem Richtungswechsel geradeaus weiter, wechselt die Anzeige wie bei einem normalen Kreisende nach 8 s.
 - **Bleibt „Gleiten“:** Geradeaus steigen (Hangaufwind), S-Kurven, Hangwenden und lange Achter ohne volle Kreise.
-- **Einstellungen** (unter „Wind und Kreiserkennung“): Automatik ein/aus, Eintritt früh oder erst nach vollem Kreis, Haltezeit nach Richtungswechsel, Achter-Sperre.
+- **Einstellungen:** Automatik ein/aus und Eintritt (früh oder erst nach vollem Kreis) je Seite unter *Flugseiten → Seiten bearbeiten*; Haltezeit nach Richtungswechsel und Achter-Sperre unter „Wind und Kreiserkennung“.
 - **Standardseiten:**
   - Gleiten: Steigen, integriertes Steigen, Höhe über Grund, Gleitzahl über Grund, Ø Geschwindigkeit, Zeit seit Start.
-  - Thermik: Raster „2 × 4, oberster Kasten breit“ mit Steigen (breit), integriertes Steigen, GPS-Höhe, Höhe über Grund, Höhengewinn Thermik, Wind, Zeit seit Start.
-  - Alle Kästen bleiben in den Einstellungen frei wählbar.
+  - Thermik: Raster 2 × 4 mit Steigen (über beide Spalten), integriertes Steigen, GPS-Höhe, Höhe über Grund, Höhengewinn Thermik, Wind, Zeit seit Start.
+  - Alle Seiten und Kacheln lassen sich ändern. Frühere eigene Anordnungen werden übernommen.
   - Die frühere Seite „Flug“ wird nicht übernommen; „Gleiten“ und „Thermik“ beginnen mit diesen Standardkästen.
 
 ### Windschätzung (`wind.js`)
@@ -412,7 +418,7 @@ node --test tests/*.test.js
 
 Die Tests der Kreiserkennung und Windschätzung schreiben erreichte Genauigkeiten und Erkennungszeiten als Diagnosezeilen (`ℹ`) in die Ausgabe.
 
-Die Tests laden die reinen Funktionen direkt aus `index.html`, aus dem Block zwischen `/*CORE-BEGIN*/` und `/*CORE-END*/`.
+Die Tests laden die reinen Funktionen direkt aus `index.html`, aus den Blöcken zwischen `/*CORE-BEGIN*/` und `/*CORE-END*/` bzw. `/*SEITEN-BEGIN*/` und `/*SEITEN-END*/` (Flugseiten, `tests/seiten.test.js`).
 Der Gelände-Test vergleicht mit Werten aus `agl-terrain/scripts/agl/terrain.py` an echten Kacheln. Fehlt `terrain/`, wird er übersprungen.
 
 ## IGC-Export
