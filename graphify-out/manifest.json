@@ -204,9 +204,9 @@
     "semantic_hash": "13e16ca2b8c2f3fad1663cf5266973c0"
   },
   "sw.js": {
-    "mtime": 1797111218.0968175,
-    "seen": 1797111265.3785734,
-    "ast_hash": "5dae99876f944058c794023d57af6be1",
+    "mtime": 1797113416.2993875,
+    "seen": 1797113667.0545433,
+    "ast_hash": "e7a02fdcb2df14a1dc257138fe11989c",
     "semantic_hash": ""
   },
   "terrain/index.json": {
@@ -366,9 +366,9 @@
     "semantic_hash": "8673d7070baf6c8faee9e58d9703217f"
   },
   "index.html": {
-    "mtime": 1797111217.8461473,
-    "seen": 1797111265.3785734,
-    "ast_hash": "a0bbebe49ba525dd50537a893c6b6224",
+    "mtime": 1797113613.9523556,
+    "seen": 1797113667.0545433,
+    "ast_hash": "c8d70cb9fa4dfe82da2a6a8124e6ec44",
     "semantic_hash": ""
   },
   "startbild.webp": {
@@ -454,5 +454,17 @@
     "seen": 1796382496.4912572,
     "ast_hash": "23f839b3c933c6609031d04e9e920ba9",
     "semantic_hash": "23f839b3c933c6609031d04e9e920ba9"
+  },
+  "tests/xctracer.test.js": {
+    "mtime": 1797113504.6036954,
+    "seen": 1797113667.0545433,
+    "ast_hash": "fc52efcc9360def273e57830ad3859d3",
+    "semantic_hash": ""
+  },
+  "xctracer.js": {
+    "mtime": 1797113463.2564018,
+    "seen": 1797113667.0545433,
+    "ast_hash": "d895128f85f704f29830d12922847583",
+    "semantic_hash": ""
   }
 }

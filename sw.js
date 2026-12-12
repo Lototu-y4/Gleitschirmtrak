@@ -2,9 +2,9 @@
    Strategie „Netz zuerst, Cache als Rückfall“: Mit Netz kommt immer die neueste Version,
    ohne Netz (oder nach 4 s ohne Antwort) die zuletzt gespeicherte. Lädt die Seite nie selbst neu. */
 const CACHE_PREFIX = "flugapp-";   // Cache Storage gilt für die ganze Adresse (github.io): fremde Caches nie anfassen
-const CACHE = CACHE_PREFIX + "v13";
+const CACHE = CACHE_PREFIX + "v14";
 // Alle Dateien, die die App ohne Netz braucht. tests/pwa.test.js prüft, dass keine fehlt.
-const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./kreisen.js", "./wind.js", "./startlandung.js", "./karte.js", "./igc.js", "./xcontest.js", "./flugbuch.js", "./zip.js", "./startbild.webp",
+const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./kreisen.js", "./wind.js", "./startlandung.js", "./karte.js", "./igc.js", "./xctracer.js", "./xcontest.js", "./flugbuch.js", "./zip.js", "./startbild.webp",
   "./icons/icon.svg", "./icons/icon-maskable.svg", "./icons/apple-touch-icon.png", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-192.png", "./icons/icon-maskable-512.png"];
 const TIMEOUT_MS = 4000;
 
