@@ -204,10 +204,10 @@
     "semantic_hash": "13e16ca2b8c2f3fad1663cf5266973c0"
   },
   "sw.js": {
-    "mtime": 1796381133.844388,
-    "seen": 1796382496.4912572,
-    "ast_hash": "588582669767666bebf6e39b57d6c6c1",
-    "semantic_hash": "588582669767666bebf6e39b57d6c6c1"
+    "mtime": 1797111218.0968175,
+    "seen": 1797111265.3785734,
+    "ast_hash": "5dae99876f944058c794023d57af6be1",
+    "semantic_hash": ""
   },
   "terrain/index.json": {
     "mtime": 1795428913.6193008,
@@ -366,10 +366,10 @@
     "semantic_hash": "8673d7070baf6c8faee9e58d9703217f"
   },
   "index.html": {
-    "mtime": 1796381348.4039474,
-    "seen": 1796382496.4912572,
-    "ast_hash": "2fab0f0ccfbf7e82380c3a617b9e323d",
-    "semantic_hash": "2fab0f0ccfbf7e82380c3a617b9e323d"
+    "mtime": 1797111217.8461473,
+    "seen": 1797111265.3785734,
+    "ast_hash": "a0bbebe49ba525dd50537a893c6b6224",
+    "semantic_hash": ""
   },
   "startbild.webp": {
     "mtime": 1795553259.6484916,
@@ -378,10 +378,10 @@
     "semantic_hash": "ca2333fa94f8af5f62e564862847febf"
   },
   "tests/pwa.test.js": {
-    "mtime": 1796314768.516031,
-    "seen": 1796379665.0345118,
-    "ast_hash": "6fbb46f79b1502fd14721593a4ff333d",
-    "semantic_hash": "6fbb46f79b1502fd14721593a4ff333d"
+    "mtime": 1797111218.1469493,
+    "seen": 1797111265.3785734,
+    "ast_hash": "ee14aa80958f9adb982e6dd0e0c33c1e",
+    "semantic_hash": ""
   },
   "werkzeuge/icons.py": {
     "mtime": 1796314061.98857,

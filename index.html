@@ -1495,12 +1495,64 @@ const diag = {
   chars: new Map(),               // pro Characteristic: Pakete, Bytes, Längen, letztes Paket
   hiddenCount: 0, hiddenWhileConnected: 0,
 };
+/* Ereignisse von Seitenaufrufen mit Aufzeichnung bleiben im localStorage, damit ein Bericht nach dem
+   Neuladen (iOS beendet Bluefy im Hintergrund) noch zeigt, was im Flug passiert ist. Gespeichert wird
+   erst ab dem Start einer Aufzeichnung, danach spätestens alle 5 s und sofort beim Wechsel in den Hintergrund. */
+const DIAG_SPEICHER = "flugapp.diag.aufzeichnungen", DIAG_SPEICHER_MAX = 3, DIAG_SPEICHER_EVENTS = 400, DIAG_SPEICHER_KOPF = 100;
+const diagMerken = { aktiv: false, aufzeichnungen: [], timer: null };
+let diagFrueher = [];   // frühere Seitenaufrufe (vor diesem), älteste zuerst
+try { const a = JSON.parse(localStorage.getItem(DIAG_SPEICHER) || "[]"); if (Array.isArray(a)) diagFrueher = a.filter(x => x && Array.isArray(x.events)); } catch (e) { /* unlesbar: ignorieren */ }
+function diagAufzeichnungMerken(s) {
+  diagMerken.aktiv = true;
+  if (!diagMerken.aufzeichnungen.some(x => x.id === s.id)) diagMerken.aufzeichnungen.push({ id: s.id, start: s.start, art: s.art || "" });
+  diagSpeichern();
+}
+function diagSpeichernBald() { if (diagMerken.aktiv && !diagMerken.timer) diagMerken.timer = setTimeout(diagSpeichern, 5000); }
+function diagSpeichern() {
+  clearTimeout(diagMerken.timer); diagMerken.timer = null;
+  if (!diagMerken.aktiv) return;
+  try {
+    const ev = diag.events, n = DIAG_SPEICHER_EVENTS, kopf = DIAG_SPEICHER_KOPF;
+    const events = ev.length <= n ? ev.slice()
+      : ev.slice(0, kopf).concat(["… " + (ev.length - n) + " Ereignisse ausgelassen …"], ev.slice(ev.length - (n - kopf)));
+    const eintrag = {
+      t0: diag.t0, gespeichert: Date.now(), version: APP_VERSION, ua: navigator.userAgent,
+      standalone: !!(navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches)),
+      aufzeichnungen: diagMerken.aufzeichnungen.slice(),
+      befunde: diagFindings(performance.now()),
+      zaehler: { verbindungen: diag.connects, abbrueche: dropCount, abbruecheUm: diag.dropTimes.slice(), luecken: diag.gaps.slice(),
+                 laengsteLueckeS: +(diag.maxGap / 1000).toFixed(1), laengsteLueckeUm: diag.maxGapAt,
+                 hintergrund: diag.hiddenCount, hintergrundVerbunden: diag.hiddenWhileConnected, pakete: diag.packets, zeilen: stats.lines },
+      eventsSkipped: diag.eventsSkipped, events,
+    };
+    const liste = diagFrueher.slice(-(DIAG_SPEICHER_MAX - 1)).concat([eintrag]);
+    try { localStorage.setItem(DIAG_SPEICHER, JSON.stringify(liste)); }
+    catch (e) { localStorage.setItem(DIAG_SPEICHER, JSON.stringify([eintrag])); }   // Speicher voll: nur diesen behalten
+  } catch (e) { /* Diagnose darf nie die App stören */ }
+}
+function diagFruehereText(L) {
+  const zeit = (t) => t ? new Date(t).toLocaleString("de-CH") : "–";
+  diagFrueher.slice().reverse().forEach((x, i) => {
+    const z = x.zaehler || {};
+    L.push("", "--- " + (i + 1) + ". Seite geöffnet " + zeit(x.t0) + " · zuletzt gespeichert " + zeit(x.gespeichert) + " · Version " + (x.version || "–")
+      + (x.standalone ? " · als App" : ""));
+    L.push("Aufzeichnungen: " + ((x.aufzeichnungen || []).map(a => zeit(a.start) + (a.art ? " (" + a.art + ")" : "")).join(", ") || "–"));
+    L.push("Verbindungen · Abbrüche: " + (z.verbindungen ?? "–") + " · " + (z.abbrueche ?? "–") + ((z.abbruecheUm || []).length ? " (" + z.abbruecheUm.join(", ") + ")" : ""));
+    L.push("Lücken > 1 s · > 2 s · > 5 s: " + (z.luecken || []).join(" · ") + " · längste " + (z.laengsteLueckeS ?? "–") + " s" + (z.laengsteLueckeUm ? " um " + z.laengsteLueckeUm : ""));
+    L.push("Im Hintergrund: " + (z.hintergrund ?? "–") + "× (davon verbunden " + (z.hintergrundVerbunden ?? "–") + "×) · Pakete " + (z.pakete ?? "–") + " · Zeilen " + (z.zeilen ?? "–"));
+    for (const b of (x.befunde || [])) L.push("- " + b);
+    L.push("Ereignisse (" + x.events.length + (x.eventsSkipped ? ", " + x.eventsSkipped + " ältere schon beim Aufzeichnen ausgelassen" : "") + "):");
+    for (const e of x.events) L.push(e);
+  });
+}
+
 function diagStamp(d = new Date()) { return ts(d); }
 function diagNote(text, cls, extraHtml) {
   const extra = extraHtml ? " " + extraHtml.replace(/<[^>]*>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").trim() : "";
   if (cls === "sys" || cls === "err") {
     diag.events.push(diagStamp() + (cls === "err" ? " FEHLER " : " ") + text + extra);
     if (diag.events.length > DIAG_MAX_EVENTS) { diag.events.splice(DIAG_KEEP_HEAD, 1); diag.eventsSkipped++; }
+    diagSpeichernBald();
   } else {
     diag.raw.push(diagStamp() + " " + text + extra);
     if (diag.raw.length > DIAG_MAX_RAW) diag.raw.shift();
@@ -1809,7 +1861,7 @@ function handleLine(line, key) {
 /* =====================================================================
    FLUG-ANZEIGE
    ===================================================================== */
-const APP_VERSION = "2026-12-04.1";
+const APP_VERSION = "2026-12-12.1";
 const STALE_MS = 2000;          // ohne neue Daten länger als das → „keine Daten“
 const HOLD_MS = 2000;           // ein Messwert gilt höchstens so lange (Lücken zählen nicht)
 const MIN_COVERAGE = 0.9;       // Fenster gilt als gefüllt ab 90 % Abdeckung
@@ -3194,6 +3246,7 @@ async function recStart(resume, opts) {
     const vl = opts.vorlaufAb ? vorlauf.filter(x => x.te >= opts.vorlaufAb) : [];
     vorlauf.length = 0;
     rec.session = s; rec.active = true;
+    diagAufzeichnungMerken(s);
     rec.lines = vl.filter(x => x.line).map(x => [x.te, x.line]); rec.fixes = vl.filter(x => x.fix).map(x => x.fix);
     rec.interrupted = rec.interrupted.filter(x => x.id !== s.id);
     clearInterval(rec.timer); rec.timer = setInterval(recFlush, 2000);
@@ -5180,7 +5233,7 @@ startupDiagnostics();
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) { diag.hiddenCount++; if (connState === "connected") diag.hiddenWhileConnected++; }
   log(document.hidden ? "Seite im Hintergrund (iOS kann Bluetooth pausieren)" : "Seite wieder im Vordergrund", "sys");
-  if (!document.hidden) refreshAvailability(true);
+  if (document.hidden) diagSpeichern(); else refreshAvailability(true);
 });
 
 /* =====================================================================
@@ -5204,7 +5257,7 @@ if (bt) {
 }
 window.addEventListener("online", () => log("Netz: online", "sys"));
 window.addEventListener("offline", () => log("Netz: offline", "sys"));
-window.addEventListener("pagehide", () => log("pagehide", "sys"));
+window.addEventListener("pagehide", () => { log("pagehide", "sys"); diagSpeichern(); });
 window.addEventListener("pageshow", (e) => log("pageshow" + (e.persisted ? " (aus Zwischenspeicher)" : ""), "sys"));
 
 function btMembers() {
@@ -5320,6 +5373,10 @@ function buildDiagReport() {
     if (diag.eventsSkipped && i === DIAG_KEEP_HEAD) L.push("… " + diag.eventsSkipped + " Ereignisse ausgelassen …");
     L.push(e);
   });
+
+  sec("Frühere Seitenaufrufe mit Aufzeichnung (" + diagFrueher.length + ", neueste zuerst)");
+  if (!diagFrueher.length) L.push("keine gespeichert");
+  diagFruehereText(L);
 
   sec("Letzte Rohdaten (" + diag.raw.length + ")");
   for (const x of diag.raw) L.push(x);
