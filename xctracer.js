@@ -1,4 +1,4 @@
-/* Flüge direkt vom XC Tracer über Bluetooth laden (Testfunktion). Ohne Abhängigkeiten; läuft im Browser
+/* Flüge direkt vom XC Tracer über Bluetooth laden. Ohne Abhängigkeiten; läuft im Browser
    (globales Objekt "XcTracer") und in Node (require("./xctracer.js"), für Tests).
 
    Protokoll, wie es die Web-App des Herstellers (my.xctracer.online) verwendet, hier eigenständig umgesetzt:
@@ -11,11 +11,12 @@
    - Binär-Pakete vom Gerät: Byte 0–1 Fletcher-16 (LE) über alles ab Byte 2, Byte 2 = Befehl.
        102 Download-Start: Byte 4–7 Grösse (LE), Byte 8 Status, ab Byte 9 Dateiname
        103 Daten:          Byte 3 Fortschritt (250 = letztes Paket), Byte 4–7 Paket-Nr. (LE), ab Byte 8 Daten
-   - Die Daten sind mit heatshrink komprimiert (Fenster 2^8, Vorschau 2^4 wie bei Espruino;
-     falls das nicht passt, probiert entpackenAuto andere Werte und meldet, welche passten).
+   - Die Daten sind mit heatshrink komprimiert. Der Mini V (R11) packt mit Fenster 2^6, Vorschau 2^3 (im Feld bestätigt);
+     passt das nicht, probiert entpackenAuto andere Werte und meldet, welche passten.
 
-   Hinweis: Neuere Firmware (Mini V ab R7) verlangt vor Dateizugriffen ein Token vom Hersteller-Server.
-   Diese App sendet keines; der Test zeigt, wie das Gerät ohne Token antwortet. */
+   Ohne Token des Herstellers (das diese App nie sendet) beantwortet der Mini V R11 weder logFileIsOpen noch
+   lastRecordedIGC, schickt aber eine Datei, deren Namen man kennt (im Feld bestätigt, 13.12.2026).
+   Dateinamen: "JJJJ-MM-TT-XTR-<Seriennummer>-NN.IGC" (Datum UTC, NN = laufende Nummer pro Tag ab 01). */
 (function (root, factory) {
   const api = factory();
   if (typeof module === "object" && module.exports) module.exports = api;
@@ -158,10 +159,10 @@
     };
   }
 
-  // Entpacken mit 8/4, sonst andere Parameter probieren. → {daten, text, fensterBits, vorschauBits, pruefung} oder null
+  // Entpacken mit 6/3 (so packt der Mini V R11, im Feld bestätigt), sonst andere Parameter probieren. → {daten, text, fensterBits, vorschauBits, pruefung} oder null
   function entpackenAuto(bytes) {
-    const versuche = [[8, 4]];
-    for (let w = 4; w <= 14; w++) for (let l = 3; l < w; l++) if (!(w === 8 && l === 4)) versuche.push([w, l]);
+    const versuche = [[6, 3], [8, 4]];
+    for (let w = 4; w <= 14; w++) for (let l = 3; l < w; l++) if (!versuche.some(([a, b]) => a === w && b === l)) versuche.push([w, l]);
     for (const [w, l] of versuche) {
       let d;
       try { d = heatshrinkEntpacken(bytes, w, l, 20e6); } catch (e) { continue; }
@@ -175,11 +176,27 @@
   }
   function text8(b) { let s = ""; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192)); return s; }
 
+  /* Dateinamen auf dem XC Tracer: "2026-12-12-XTR-<Seriennummer>-04.IGC" (Datum UTC, laufende Nummer pro Tag).
+     Die Seriennummer steht auch in der A-Zeile jeder Datei: "AXTR<Seriennummer>". */
+  function kennungAusIgc(t) {
+    const m = /^AXTR([0-9A-Z]{6,16})[ \t]*(\r?\n|$)/i.exec(String(t || ""));
+    return m ? m[1].toUpperCase() : null;
+  }
+  const kennungOk = (k) => /^[0-9A-Z]{6,16}$/i.test(String(k || ""));
+  function dateiName(datum, kennung, nr) {
+    return datum + "-XTR-" + String(kennung).toUpperCase() + "-" + String(nr).padStart(2, "0") + ".IGC";
+  }
+  // Sekunden (UTC) → "JJJJ-MM-TT" (UTC), wie im Dateinamen
+  function datumUtc(sek) { return new Date(sek * 1000).toISOString().slice(0, 10); }
+  // IGC-Text Byte für Byte (Latin-1), damit die Signatur beim Speichern und Weitergeben gültig bleibt
+  function latin1Bytes(s) { const b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i) & 255; return b; }
+
   function hex(b, max = 24) {
     const a = Array.from(b instanceof Uint8Array ? b.subarray(0, max) : b.slice(0, max), (x) => x.toString(16).padStart(2, "0")).join(" ");
     return b.length > max ? a + " …" : a;
   }
 
   return { SERVICE, CHAR, CMD, LETZTES, fletcher16, textBefehl, downloadBefehl, ackBefehl, abbruchBefehl, antwortLesen,
-           paketLesen, empfang, heatshrinkEntpacken, entpackenAuto, igcPruefen, hex };
+           paketLesen, empfang, heatshrinkEntpacken, entpackenAuto, igcPruefen, hex,
+           kennungAusIgc, kennungOk, dateiName, datumUtc, latin1Bytes, latin1Text: text8 };
 });

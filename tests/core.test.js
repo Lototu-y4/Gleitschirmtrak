@@ -116,6 +116,27 @@ test("Integriertes Steigen: Datenlücke", () => {
   series(b2, 0, 10000, 10, () => 1); series(b2, 11500, 26000, 10, () => 1);
   assert.equal(Core.windowMean(b2, 26000, 16000, HOLD, COV).state, "ok");
 });
+test("Integriertes Steigen nach App-Wechsel: Teilfenster seit der Lücke, Sekunden zählen hoch", () => {
+  const buf = [];
+  series(buf, 0, 20000, 10, () => -1);           // vor dem App-Wechsel
+  series(buf, 80000, 87000, 10, () => 2);         // 60 s weg, seit 7 s wieder Daten
+  assert.equal(Core.windowMean(buf, 87000, 16000, HOLD, COV).valid, false);
+  const t = Core.windowMeanTeil(buf, 87000, 16000, HOLD);
+  near(t.mean, 2); near(t.spanMs, 7000, 1e-6); assert.equal(t.voll, false);
+  // nach 16 s ist das Fenster voll
+  series(buf, 87100, 97000, 10, () => 2);
+  const v = Core.windowMeanTeil(buf, 97000, 16000, HOLD);
+  near(v.spanMs, 16000, 1e-6); assert.equal(v.voll, true); near(v.mean, 2);
+  // gleich nach dem Verbinden (Fenster füllt sich)
+  const neu = series([], 5000, 8000, 10, () => 1);
+  near(Core.windowMeanTeil(neu, 8000, 16000, HOLD).spanMs, 3000, 1e-6);
+  // Strom abgerissen → kein Wert
+  assert.equal(Core.windowMeanTeil(neu, 12000, 16000, HOLD).mean, null);
+  assert.equal(Core.windowMeanTeil([], 1000, 16000, HOLD).mean, null);
+  // kurze Lücke (unter der Haltezeit) zählt nicht als Unterbruch
+  const k = []; series(k, 0, 10000, 10, () => 1); series(k, 11500, 20000, 10, () => 1);
+  assert.equal(Core.windowMeanTeil(k, 20000, 16000, HOLD).voll, true);
+});
 test("Fenster: veraltete Daten (Strom abgerissen) → keine gültige Anzeige", () => {
   const buf = series([], 0, 20000, 10, () => 3);
   const r = Core.windowMean(buf, 30000, 16000, HOLD, COV);   // seit 10 s nichts mehr

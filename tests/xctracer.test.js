@@ -114,9 +114,12 @@ test("heatshrink: Rückverweis vor den Anfang liefert Nullen (wie das Original-F
   assert.deepEqual([...X.heatshrinkEntpacken(out)], [0, 0, 0, 65]);
 });
 
-test("entpackenAuto: findet 8/4, andere Parameter und ungepackte Daten", () => {
+test("entpackenAuto: findet 6/3 (Mini V R11), 8/4, andere Parameter und ungepackte Daten", () => {
   const igc = igcBeispiel(120);
-  let r = X.entpackenAuto(packen(bytesVon(igc)));
+  let r = X.entpackenAuto(packen(bytesVon(igc), 6, 3));
+  assert.equal(r.text, igc); assert.equal(r.fensterBits, 6); assert.equal(r.vorschauBits, 3);
+
+  r = X.entpackenAuto(packen(bytesVon(igc)));
   assert.equal(r.text, igc); assert.equal(r.fensterBits, 8); assert.equal(r.vorschauBits, 4);
   assert.equal(r.pruefung.bAnzahl, 120); assert.equal(r.pruefung.gZeilen, 1);
   assert.equal(r.pruefung.ersteB, "120000");
@@ -141,4 +144,21 @@ test("Ganzer Download: Pakete zu 160 Byte zusammensetzen und entpacken", () => {
   }
   assert.equal(e.fertig(), true);
   assert.equal(X.entpackenAuto(e.bytes()).text, igc);
+});
+
+test("Dateinamen und Seriennummer des XC Tracers", () => {
+  assert.equal(X.dateiName("2026-07-01", "1a2b3c4d5e6f", 4), "2026-07-01-XTR-1A2B3C4D5E6F-04.IGC");
+  assert.equal(X.dateiName("2026-07-01", "1A2B3C4D5E6F", 12), "2026-07-01-XTR-1A2B3C4D5E6F-12.IGC");
+  assert.equal(X.kennungAusIgc("AXTR1A2B3C4D5E6F\r\nHFDTE010726\r\n"), "1A2B3C4D5E6F");
+  assert.equal(X.kennungAusIgc("AXEBBLEAPP-NICHT-SIGNIERT\r\n"), null);
+  assert.equal(X.kennungAusIgc(""), null);
+  assert.equal(X.kennungOk("1A2B3C4D5E6F"), true);
+  assert.equal(X.kennungOk("XTR-1A2B"), false);
+  assert.equal(X.datumUtc(Date.UTC(2026, 6, 1, 23, 30) / 1000), "2026-07-01");
+});
+
+test("Latin-1: Bytes bleiben beim Speichern gleich (Signatur)", () => {
+  const roh = Uint8Array.from([0x41, 0xe4, 0xfc, 0x0d, 0x0a, 0xff, 0x80]);
+  const t = X.latin1Text(roh);
+  assert.deepEqual([...X.latin1Bytes(t)], [...roh]);
 });

@@ -195,3 +195,15 @@ test("Sicherung: Verzeichnis schreiben und wieder lesen, fehlerhafte Einträge, 
   assert.equal(d.fixes.length, 1);
   assert.throws(() => FB.aufzeichnungLesen(JSON.stringify({ session: { id: 5 }, fixes: [] }), b.sid), /passt nicht/);
 });
+
+test("gleicherFlug: App-Aufzeichnung und Datei des Varios mit verschiedenem Start", () => {
+  const app = { startT: 1000, landeT: 1900, dauerS: 900, start: { lat: 47, lon: 8 } };
+  const vario = { startT: 1300, landeT: 1960, dauerS: 660, start: { lat: 47.01, lon: 8.01 } };   // Start 5 min später erkannt
+  assert.equal(FB.istDuplikat(app, vario), false);
+  assert.equal(FB.gleicherFlug(app, vario), true);
+  // zweiter Flug am selben Tag: keine Überlappung
+  assert.equal(FB.gleicherFlug(app, { startT: 5000, landeT: 6000, dauerS: 1000, start: { lat: 47, lon: 8 } }), false);
+  // kurze Berührung reicht nicht
+  assert.equal(FB.gleicherFlug(app, { startT: 1850, landeT: 4000, dauerS: 2150, start: { lat: 47, lon: 8 } }), false);
+  assert.equal(FB.gleicherFlug(null, app), false);
+});

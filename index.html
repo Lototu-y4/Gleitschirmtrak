@@ -397,6 +397,13 @@
   .lbimport { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 40px; padding: 0 14px; border-radius: 999px;
     background: var(--card); color: var(--info); font-size: 16px; font-weight: 750; border: 1.5px solid var(--line); cursor: pointer; }
   .lbimport input { display: none; }
+  button.lbimport { width: auto; margin: 0; }
+  #lbXct .kv b input { width: 100%; max-width: 210px; text-align: right; font-size: 16px; }
+  .lbxzeile { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14.5px; }
+  .lbxzeile .l { flex: 1; min-width: 0; }
+  .lbxzeile .l b { display: block; font-variant-numeric: tabular-nums; }
+  .lbxzeile .l span { color: var(--dim); }
+  .lbxzeile button { flex: none; width: auto; min-height: 38px; margin: 0; padding: 0 12px; font-size: 15px; }
   .seg { display: flex; background: var(--card); border-radius: 11px; padding: 3px; gap: 3px; margin: 0 0 10px; overflow-x: auto; scrollbar-width: none; }
   .seg::-webkit-scrollbar { display: none; }
   .seg button { flex: 1 0 auto; width: auto; min-height: 36px; margin: 0; padding: 6px 12px; font-size: 15px; border-radius: 8px; background: transparent; color: var(--text); }
@@ -693,9 +700,21 @@
     <div class="sview cur" id="lb-root" data-title="Logbuch"><div class="sbody">
       <div class="lbkopf">
         <h1 class="stitle-big">Logbuch</h1>
+        <button type="button" class="lbimport" id="lbXctKnopf" aria-expanded="false">XC Tracer</button>
         <label class="lbimport" aria-label="IGC-Dateien importieren">+ IGC<input type="file" id="lbDatei" multiple></label>
       </div>
       <div class="seg" id="lbSeg"><button type="button" data-lb="fluege" class="on">Flüge</button><button type="button" data-lb="statistik">Statistik</button></div>
+      <div class="card lbsich" id="lbXct" style="display:none">
+        <div class="lbhinweis">Lädt die signierten IGC-Dateien eines Tages über Bluetooth vom XC Tracer ins Logbuch. Gleiche Flüge, die die App
+          aufgezeichnet hat, werden durch die signierte Datei ersetzt. Nur am Boden, mit verbundenem XC Tracer und ohne laufende Aufzeichnung;
+          währenddessen kommen kurz keine Fluginstrumente-Daten.</div>
+        <div class="kv"><span>Tag</span><b><input type="date" id="lbXctTag"></b>
+          <span>Seriennummer</span><b><input id="lbXctKennung" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="nach „XTR-“"></b></div>
+        <div class="row"><button type="button" id="lbXctLos" class="xct-knopf">Flüge dieses Tages laden</button>
+          <button type="button" class="secondary" id="lbXctStopp" disabled>Abbrechen</button></div>
+        <div class="lbhinweis" id="lbXctStatus"></div>
+        <div id="lbXctListe"></div>
+      </div>
       <div id="lbMeldung"></div>
       <div id="lbSichBanner"></div>
       <div id="lbListe"></div>
@@ -742,7 +761,7 @@
     </div>
     <div class="hint" style="margin-top:8px">Oder eine Datei direkt über ihren Namen anfragen (so, wie er auf dem XC Tracer steht):</div>
     <div class="row" style="margin-top:4px">
-      <input type="text" id="xctName" placeholder="2026-12-12-XTR-755E7C179B66-04.IGC" autocapitalize="off" autocorrect="off" spellcheck="false" style="flex:1; min-width:0">
+      <input type="text" id="xctName" placeholder="2026-12-12-XTR-1A2B3C4D5E6F-04.IGC" autocapitalize="off" autocorrect="off" spellcheck="false" style="flex:1; min-width:0">
       <button class="secondary" id="btnXctName">Per Name laden</button>
     </div>
     <div class="hint" id="xctStatus" style="margin-top:6px"></div>
@@ -771,6 +790,8 @@
     </div>
     <div class="field"><span>Pilot (IGC-Kopf)</span><input id="setPilot" style="width:55%" autocomplete="off"></div>
     <div class="field"><span>Gleitschirm (IGC-Kopf)</span><input id="setGlider" style="width:55%" autocomplete="off"></div>
+    <div class="field"><span>XC Tracer Seriennummer</span><input id="setXctKennung" style="width:55%" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="aus dem Dateinamen"></div>
+    <div class="hint">Für die signierten IGC-Dateien: der Teil nach „XTR-“ in den Dateinamen auf dem XC Tracer (z. B. 2026-12-12-XTR-<b>1A2B3C4D5E6F</b>-01.IGC). Wird nach dem ersten geladenen Flug selbst eingetragen.</div>
     <label class="chk"><input type="checkbox" id="exportAsText"> Export im Textfeld anzeigen (zum Kopieren, falls Download/Teilen nicht geht)</label>
     <div id="sessList" class="card"><span class="hint">Lade …</span></div>
     <div id="exportBox" style="display:none">
@@ -999,6 +1020,20 @@ const Core = (() => {
     return { mean, coverage, state, valid: state === "ok" };
   }
 
+  /* Mittel über die Daten seit der letzten Lücke (länger als holdMs), höchstens windowMs lang. Für die Zeit, bis das
+     ganze Fenster wieder gefüllt ist (nach dem Verbinden oder einem App-Wechsel). → {mean, spanMs, voll};
+     mean null, wenn die letzte Probe älter als holdMs ist. */
+  function windowMeanTeil(buf, now, windowMs, holdMs) {
+    const n = buf.length;
+    if (!n || now - buf[n - 1].t > holdMs) return { mean: null, spanMs: 0, voll: false };
+    let i = n - 1;
+    while (i > 0 && buf[i].t > now - windowMs && buf[i].t - buf[i - 1].t <= holdMs) i--;
+    const spanMs = Math.min(windowMs, now - buf[i].t);
+    if (!(spanMs > 0)) return { mean: buf[n - 1].v, spanMs: 0, voll: false };
+    const r = windowMean(buf, now, spanMs, holdMs, 0);
+    return { mean: r.mean, spanMs, voll: spanMs >= windowMs };
+  }
+
   /* Gleitzahl über Grund = mittlere Geschwindigkeit über Grund / mittleres Sinken.
      Steigen im Fenster → negatives Ergebnis. Strich (state ≠ "ok") wenn Fenster nicht gefüllt,
      Daten fehlen oder |Gleitzahl| > maxAbs (auch bei mittlerem Vario genau 0). */
@@ -1191,7 +1226,7 @@ const Core = (() => {
   }
 
   return { KN_TO_MS, KN_TO_KMH, MINUS, nmeaChecksum, checkLine, num, parseLat, parseLon, parseTime, parseDate,
-           parseGGA, parseRMC, parseLXWP0, parseSentence, ggaHasFix, pushSample, windowMean, glideRatio, nextMax,
+           parseGGA, parseRMC, parseLXWP0, parseSentence, ggaHasFix, pushSample, windowMean, windowMeanTeil, glideRatio, nextMax,
            fmtSigned, fmtGlide, compass8, fmtDuration, igcLat, igcLon, igcAlt, igcText, buildIgc, ddmmyyUTC,
            terrainGrid, terrainLocate, terrainSample, terrainTilesAround, isGzip, aglOf, fmtMeters };
 })();
@@ -1879,7 +1914,7 @@ function handleLine(line, key) {
 /* =====================================================================
    FLUG-ANZEIGE
    ===================================================================== */
-const APP_VERSION = "2026-12-13.1";
+const APP_VERSION = "2026-12-13.2";
 const STALE_MS = 2000;          // ohne neue Daten länger als das → „keine Daten“
 const HOLD_MS = 2000;           // ein Messwert gilt höchstens so lange (Lücken zählen nicht)
 const MIN_COVERAGE = 0.9;       // Fenster gilt als gefüllt ab 90 % Abdeckung
@@ -1972,7 +2007,7 @@ const ICONS = {
 };
 const iconSvg = (id) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[id] || ""}</svg>`;
 const DEFAULT_SETTINGS = {
-  intWin: 16, glideWin: 10, glideMax: 60, avgWin: 10, wake: true, pilot: "", glider: "", terrRadius: 30, theme: "auto", hochformat: true,
+  intWin: 16, glideWin: 10, glideMax: 60, avgWin: 10, wake: true, pilot: "", glider: "", xctKennung: "", terrRadius: 30, theme: "auto", hochformat: true,
   seiten: Seiten.standard(),   // Flugseiten in der Reihenfolge des Flugmodus
 };
 const SET_KEY = "flugapp.settings.v1";
@@ -1989,6 +2024,7 @@ function normalizeSettings(s) {
     wake: s.wake === undefined ? d.wake : !!s.wake,
     pilot: typeof s.pilot === "string" ? s.pilot.slice(0, 60) : "",
     glider: typeof s.glider === "string" ? s.glider.slice(0, 60) : "",
+    xctKennung: typeof s.xctKennung === "string" && /^[0-9A-Z]{6,16}$/i.test(s.xctKennung) ? s.xctKennung.toUpperCase() : "",
     terrRadius: clampInt(s.terrRadius, 5, 100, d.terrRadius),
     theme: ["auto", "light", "dark"].includes(s.theme) ? s.theme : d.theme,
     hochformat: s.hochformat === undefined ? d.hochformat : !!s.hochformat,
@@ -2400,7 +2436,13 @@ function computeInstrument(id, now, noData) {
     case "climbAvg": {
       const r = Core.windowMean(varioBuf, now, settings.intWin * 1000, HOLD_MS, MIN_COVERAGE);
       const stale = noData || !freshOf("vario", now);
-      if (!r.valid) return { text: DASH, tone: "", sub: SUB_STATE[r.state] + " (" + settings.intWin + " s)", stale };
+      if (!r.valid) {
+        // Fenster noch nicht gefüllt (Verbinden, App-Wechsel, Datenlücke): mit den Daten seit der Lücke rechnen, Sekunden zählen hoch
+        const tl = Core.windowMeanTeil(varioBuf, now, settings.intWin * 1000, HOLD_MS);
+        if (tl.mean === null || tl.spanMs < 1000) return { text: DASH, tone: "", sub: SUB_STATE[r.state] + " (" + settings.intWin + " s)", stale };
+        const g = Core.fmtSigned(tl.mean, 1);
+        return { text: g.text, tone: g.sign > 0 ? "pos" : g.sign < 0 ? "neg" : "", sub: "Mittel " + Math.floor(tl.spanMs / 1000) + " s", stale, bar: tl.mean };
+      }
       const f = Core.fmtSigned(r.mean, 1);
       return { text: f.text, tone: f.sign > 0 ? "pos" : f.sign < 0 ? "neg" : "", sub: "Mittel " + settings.intWin + " s", stale, bar: r.mean };
     }
@@ -2794,6 +2836,7 @@ function buildSettingsUI() {
   $("setWake").checked = settings.wake;
   $("setPilot").value = settings.pilot;
   $("setGlider").value = settings.glider;
+  $("setXctKennung").value = settings.xctKennung;
   $("setTerrRadius").value = settings.terrRadius;
   $("setTheme").value = settings.theme;
   $("setHochformat").checked = settings.hochformat;
@@ -2818,9 +2861,10 @@ bindNumber("setTerrRadius", "terrRadius", 5, 100);
 $("setWake").addEventListener("change", () => { settings.wake = $("setWake").checked; saveSettings(); settings.wake ? requestWakeLock() : releaseWakeLock(); });
 $("setPilot").addEventListener("change", () => { settings.pilot = $("setPilot").value.slice(0, 60); saveSettings(); });
 $("setGlider").addEventListener("change", () => { settings.glider = $("setGlider").value.slice(0, 60); saveSettings(); });
+$("setXctKennung").addEventListener("change", () => xctKennungSetzen($("setXctKennung").value));
 $("btnDefaults").addEventListener("click", () => {
   if (!confirm("Alle Anzeige- und Berechnungs-Einstellungen auf Standard zurücksetzen?")) return;
-  const keep = { pilot: settings.pilot, glider: settings.glider };
+  const keep = { pilot: settings.pilot, glider: settings.glider, xctKennung: settings.xctKennung };
   settings = normalizeSettings(Object.assign(JSON.parse(JSON.stringify(DEFAULT_SETTINGS)), keep));
   saveSettings(); buildSettingsUI(); flyIndex = 0; buildFlugSeiten(); applyTheme(); applyOrientation();
   if (KW_OK) { windSet.seite = Kreisen.normalisiereSeite(Object.assign({}, windSet.seite, { autoWechsel: true, eintritt: "beginn" })); saveWindSettings(); applyWindSettings(); }
@@ -4370,6 +4414,7 @@ function fbNachAufzeichnung(s, vonHand) {
       await fbPut(flug);
       fbGeprueft(s.id);
       log("Logbuch: „" + flug.name + "“ eingetragen (" + fbDauer(werte.dauerS) + (werte.xc.bestes ? ", " + werte.xc.bestes.km.toFixed(2) + " km" : "") + ")", "sys");
+      if (!vonHand) xctOffenDazu(flug);   // signierte Datei des XC Tracers holen, sobald er sie geschrieben hat
       if (activeTab === "logbuch") fbLaden();
       return flug;
     } catch (e) { log("Logbuch: Aufzeichnung nicht auswertbar: " + errText(e), "err"); if (vonHand) fbMelden("Fehler: " + fbText(e)); return null; }
@@ -4548,7 +4593,7 @@ function fbSicherungErstellen() {
         try {
           const basis = Flugbuch.sicherungsName(f, vergeben), zeit = f.werte.startT * 1000;
           const e = { flug: f, igc: "IGC/" + basis + ".igc", daten: null };
-          if (f.quelle === "igc") await dazu(e.igc, await fbIgcText(f.id), zeit);
+          if (f.quelle === "igc") { const t = await fbIgcText(f.id); await dazu(e.igc, f.signiert && XCT_OK ? XcTracer.latin1Bytes(t) : t, zeit); }
           else {
             const s = await fbSession(f.sid);
             if (!s) throw new Error("Aufzeichnung nicht mehr vorhanden");
@@ -4597,12 +4642,13 @@ async function fbZipEinlesen(d, alle, ergebnis) {
   if (d.size > 1e9) throw new Error("Datei zu gross");
   const dec = new TextDecoder("utf-8");
   const zip = Zip.oeffnen(new Uint8Array(await d.arrayBuffer()));   // entpackt wird erst beim Lesen, Datei für Datei
-  const text = async (name) => {
+  const roh = async (name) => {
     if (!zip.hat(name)) throw new Error(name + " fehlt in der Sicherung");
     const e = await zip.lies(name, { maxGroesse: 200e6 });
     if (e.fehler) throw new Error(name + ": " + e.fehler);
-    return dec.decode(e.daten);
+    return e.daten;
   };
+  const text = async (name) => dec.decode(await roh(name));
   if (!zip.hat("logbuch.json")) {
     const igc = zip.namen.filter(n => /\.igc$/i.test(n) && !/(^|\/)(__MACOSX\/|\._)/.test(n));
     if (!igc.length) throw new Error("weder eine Logbuch-Sicherung noch IGC-Dateien");
@@ -4640,7 +4686,7 @@ async function fbZipEinlesen(d, alle, ergebnis) {
     try {
       if (schonDa(flug)) { ergebnis.doppelt.push("„" + flug.name + "“"); continue; }
       if (flug.quelle === "igc") {
-        const igc = await text(e.igc);
+        const igc = flug.signiert && XCT_OK ? XcTracer.latin1Text(await roh(e.igc)) : await text(e.igc);   // signiert: Byte für Byte
         Flugbuch.punkteAusIgc(igc);                                  // lesbar?
         await fbPut(flug, igc);
       } else {
@@ -4724,6 +4770,7 @@ function fbZeigen() {
   if (fb.liste === null) fbLaden();
   $("lbMeldung").textContent = fb.meldung;
   if (fb.hintergrundOffen && !rec.active) fbHintergrund();   // aufgeschobene Übernahme: jetzt, das Logbuch ist offen
+  setTimeout(() => xctOffenPruefen(false), 1500);
 }
 function fbLaden() {
   if (fb.laedt) return fb.laedt;
@@ -4757,7 +4804,7 @@ function fbListeZeichnen() {
     }
     const w = f.werte, x = w.xc && w.xc.bestes;
     html += `<button type="button" class="lbflug" data-id="${esc(String(f.id))}"><span class="l"><span class="n">${esc(f.name)}</span>`
-      + `<span class="d">${esc(fbDatum(w.startT) + " · " + fbZeit(w.startT))}${f.quelle === "igc" ? " · IGC" : ""}</span></span>`
+      + `<span class="d">${esc(fbDatum(w.startT) + " · " + fbZeit(w.startT))}${f.signiert ? " · signiert" : f.quelle === "igc" ? " · IGC" : ""}</span></span>`
       + `<span class="r">${esc(fbDauer(w.dauerS))}<small>${x ? esc(x.km.toFixed(1) + " km · " + x.kurz) : "–"}</small></span></button>`;
   }
   host.innerHTML = html + "</div>";
@@ -4802,6 +4849,7 @@ $("lbSeg").addEventListener("click", (e) => {
   fb.ansicht = b.dataset.lb;
   $("lbSeg").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
   $("lbListe").style.display = $("lbSicherung").style.display = $("lbSichBanner").style.display = fb.ansicht === "fluege" ? "" : "none";
+  if (fb.ansicht !== "fluege") { $("lbXct").style.display = "none"; $("lbXctKnopf").setAttribute("aria-expanded", "false"); }
   $("lbStatistik").style.display = fb.ansicht === "statistik" ? "" : "none";
 });
 $("lbListe").addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-id]"); if (b) fbOeffnen(b.dataset.id); });
@@ -4870,7 +4918,8 @@ function fbRoute(d) {
 function fbDetailAufbauen() {
   const d = fb.detail, f = d.flug, w = f.werte, x = w.xc || { varianten: {} };
   const host = $("lbDetail");
-  const quelle = f.quelle === "igc" ? "Importiert aus " + (f.dateiName || "IGC-Datei") : "Aufgezeichnet mit dieser App";
+  const quelle = f.signiert ? "Signierte Datei vom XC Tracer: " + (f.dateiName || "IGC-Datei") + (f.ersetzt === "aufzeichnung" ? " (ersetzt die Aufzeichnung der App)" : "")
+    : f.quelle === "igc" ? "Importiert aus " + (f.dateiName || "IGC-Datei") : "Aufgezeichnet mit dieser App";
   const hoehe = w.hoeheQuelle === "baro" ? "Druckhöhe (Datei ohne GPS-Höhe)" : "GPS-Höhe";
   const PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>';
   const FIT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
@@ -4902,7 +4951,7 @@ function fbDetailAufbauen() {
                  : `<tr><td class="hint">${esc(name)}</td><td class="z hint" colspan="3">nicht möglich</td></tr>`; }).join("")}
     </table></div>
     <div class="lbhinweis">Antippen einer Zeile zeigt die Wendepunkte auf der Karte. Eigene Rechnung nach den Regeln von XContest World, nicht eingereicht.</div>
-    <div class="row"><button type="button" class="secondary" id="lbIgc">IGC exportieren</button><button type="button" class="danger" id="lbLoeschen">Löschen</button></div>
+    <div class="row"><button type="button" class="secondary" id="lbIgc">${f.signiert ? "Signiertes IGC herunterladen" : "IGC exportieren"}</button><button type="button" class="danger" id="lbLoeschen">Löschen</button></div>
     <div class="lbhinweis">${esc(quelle + " · " + hoehe + " · " + (w.punkteAnzahl || 0) + " Punkte im Flug")}. Thermik ab +${Flugbuch.THERMIK_MIN_M} m Höhengewinn in einer Kreisphase. Gleitzahl über Grund (mit Wind) in den Abschnitten zwischen den Kreisphasen.</div>`;
   $("lbUmbenennen").onclick = fbUmbenennenStart;
   $("lbIgc").onclick = () => fbExport(f);
@@ -4954,6 +5003,7 @@ async function fbExport(flug) {
   try {
     if (flug.quelle === "igc") {
       const text = await fbIgcText(flug.id);
+      if (flug.signiert && XCT_OK) { await deliverFile(flug.dateiName || "flug.igc", new Blob([XcTracer.latin1Bytes(text)], { type: "application/octet-stream" }), "application/octet-stream"); return; }
       await deliverFile(/\.igc$/i.test(flug.dateiName || "") ? flug.dateiName : "flug-" + stamp(flug.werte.startT * 1000) + ".igc", text);
     } else {
       const s = await fbSession(flug.sid);
@@ -5392,7 +5442,7 @@ function buildDiagReport() {
     L.push(e);
   });
 
-  sec("XC-Tracer-Test (letzter Versuch, " + xct.spur.length + " Zeilen)");
+  sec("XC Tracer (letzte Sitzung, " + xct.spur.length + " Zeilen)");
   if (!xct.spur.length) L.push("nicht ausgeführt");
   for (const x of xct.spur) L.push(x);
 
@@ -5457,7 +5507,7 @@ const XCT_SPUR_MAX = 500;
 const xctFehler = (e) => (e && e.message) || String(e);
 const xctPause = (ms) => new Promise((r) => setTimeout(r, ms));
 function xctSpur(t) { xct.spur.push(ts() + " " + t); if (xct.spur.length > XCT_SPUR_MAX) xct.spur.splice(80, 1); }
-function xctStatus(t) { $("xctStatus").textContent = t; }
+function xctStatus(t) { $("xctStatus").textContent = t; }   // Testknöpfe unter Debug
 function xctChar() { return subscribed.find((c) => /ffe1/i.test(c.uuid || "")); }
 
 // Schreiben nacheinander (Web Bluetooth erlaubt keine gleichzeitigen GATT-Operationen)
@@ -5510,6 +5560,9 @@ function xctTextFertig() {
 function xctVerarbeiten(p, b) {
   if (p.typ === "daten") {
     if (xct.empfang) {
+      const vorher = xct.empfang.pakete[p.id];
+      // schon bestätigtes Paket kommt nochmals: Bestätigung ging verloren, nochmals schicken
+      if (vorher && vorher.bestaetigt) xctSchreiben(XcTracer.ackBefehl(p.id, 1), true).catch(() => {});
       xct.empfang.dazu(p); xct.datenPakete++;
       if (xct.datenPakete <= 5 || p.fortschritt === XcTracer.LETZTES)
         xctSpur("← Daten Nr. " + p.id + " · " + p.daten.length + " B · Fortschritt " + p.fortschritt + " · " + XcTracer.hex(p.daten, 12));
@@ -5532,7 +5585,8 @@ async function xctFrage(bytes, passt, ms, was) {
     }, ms) };
   });
   w.catch(() => {});
-  await xctSchreiben(bytes);
+  try { await xctSchreiben(bytes); }
+  catch (e) { if (xct.warte && xct.warte.passt === passt) { clearTimeout(xct.warte.timer); xct.warte = null; } e.schreiben = true; throw e; }
   return await w;
 }
 async function xctParameter(k, v) {
@@ -5558,95 +5612,124 @@ function xctBestaetigenBald() {
   }, 0);
 }
 
-async function xctSitzung(name, arbeit) {
-  if (xct.aktiv) return;
-  if (!XCT_OK) { xctStatus("xctracer.js nicht geladen."); return; }
-  if (connState !== "connected") { xctStatus("Zuerst den XC Tracer verbinden (Start → Verbinden)."); return; }
-  if (rec.active) { xctStatus("Während einer Aufzeichnung nicht möglich."); return; }
+/* Eine Sitzung mit dem XC Tracer: Konfigurationsmodus ein, arbeit(), Konfigurationsmodus wieder aus.
+   opts: {test: Testknöpfe unter Debug (ausführlich, liest auch logFileIsOpen), status: fn(Text)}. → {ok, fehler} */
+async function xctSitzung(name, arbeit, opts = {}) {
+  const status = opts.status || ((t) => { $("xctStatus").textContent = t; });
+  const nein = (t) => { status(t); return { ok: false, fehler: t }; };
+  if (xct.aktiv) return nein("Der XC Tracer ist gerade beschäftigt.");
+  if (!XCT_OK) return nein("xctracer.js nicht geladen.");
+  if (connState !== "connected") return nein("Zuerst den XC Tracer verbinden (Start → Verbinden).");
+  if (rec.active) return nein("Während einer Aufzeichnung nicht möglich.");
   const ch = xctChar();
-  if (!ch) { xctStatus("Characteristic FFE1 nicht gefunden. Ist ein XC Tracer verbunden?"); return; }
-  Object.assign(xct, { aktiv: true, abbrechen: false, spur: [], textPuffer: null, nmea: 0, datenPakete: 0, acks: 0, info: {}, schreibArt: null, empfang: null, sammeln: null });
-  $("btnXctListe").disabled = true; $("btnXctName").disabled = true; $("btnXctAbbruch").disabled = false;
-  document.querySelectorAll("#xctDateien button").forEach((b) => { b.disabled = true; });
-  log("XC-Tracer-Test gestartet: " + name, "sys");
-  xctSpur("Test: " + name + " · App " + APP_VERSION + " · " + navigator.userAgent);
+  if (!ch) return nein("Characteristic FFE1 nicht gefunden. Ist ein XC Tracer verbunden?");
+  Object.assign(xct, { aktiv: true, abbrechen: false, spur: [], textPuffer: null, nmea: 0, datenPakete: 0, acks: 0, info: {}, schreibArt: null,
+                       empfang: null, sammeln: null, statusFn: status });
+  xctKnoepfe(true);
+  log("XC Tracer: " + name, "sys");
+  xctSpur(name + " · App " + APP_VERSION + " · " + navigator.userAgent);
   xctSpur("Characteristic " + ch.uuid + " [" + propsOf(ch.properties) + "] · Methoden: "
     + ["writeValueWithoutResponse", "writeValue", "writeValueWithResponse"].filter((m) => typeof ch[m] === "function").join(", "));
-  let konfig = false, ok = false;
+  let konfig = false, ok = false, fehler = null;
   try {
-    xctStatus("Konfigurationsmodus …");
+    status("Konfigurationsmodus …");
     konfig = true;
+    lsSet(XCT_KONFIG_KEY, "1");   // gelöscht erst, wenn configurationMode 0 bestätigt ist (siehe xctKonfigNachholen)
     await xctParameter("configurationMode", "1");
     await xctPause(50);
-    for (const k of ["radioID", "varioFWV", "device", "logFileIsOpen"]) { xct.info[k] = await xctParameter(k); await xctPause(20); }
+    // logFileIsOpen beantwortet der XC Tracer ohne Token des Herstellers nicht (kostet 2 s): nur im Test
+    for (const k of opts.test ? ["radioID", "varioFWV", "device", "logFileIsOpen"] : ["varioFWV", "device"]) { xct.info[k] = await xctParameter(k); await xctPause(20); }
     if (xct.info.varioFWV === null && xct.info.device === null)
-      throw new Error("Der XC Tracer antwortet nicht auf Befehle (siehe Bericht).");
+      throw new Error("Der XC Tracer antwortet nicht auf Befehle.");
     if (xct.info.logFileIsOpen === "1")
       throw new Error("Der XC Tracer zeichnet gerade einen Flug auf. Erst nach dem Ende der Aufzeichnung laden.");
     await arbeit();
     ok = true;
   } catch (e) {
-    xctStatus("Fehler: " + xctFehler(e) + " Bitte den Diagnose-Bericht schicken.");
-    xctSpur("FEHLER " + xctFehler(e));
-    log("XC-Tracer-Test: " + xctFehler(e), "sys");
+    fehler = xctFehler(e);
+    status("Fehler: " + fehler + (opts.test ? " Bitte den Diagnose-Bericht schicken." : ""));
+    xctSpur("FEHLER " + fehler);
+    log("XC Tracer: " + fehler, "sys");
   } finally {
     xct.empfang = null; xct.sammeln = null;
     if (konfig) {
       let zurueck = null;
       for (let i = 0; i < 3 && zurueck === null; i++) { zurueck = await xctParameter("configurationMode", "0"); if (zurueck === null) await xctPause(300); }
-      if (zurueck === null) xctSpur("configurationMode = 0 ohne Antwort. Falls keine Fluginstrumente-Daten kommen: XC Tracer aus- und einschalten.");
+      if (zurueck === null) xctSpur("configurationMode = 0 ohne Antwort. Wird beim nächsten Verbinden nachgeholt.");
+      else lsSet(XCT_KONFIG_KEY, "0");
     }
     xct.aktiv = false; lineBuffers.clear();
-    $("btnXctListe").disabled = false; $("btnXctName").disabled = false; $("btnXctAbbruch").disabled = true;
-    document.querySelectorAll("#xctDateien button").forEach((b) => { b.disabled = false; });
+    xctKnoepfe(false);
     xctSpur("Ende · " + (ok ? "ok" : "mit Fehler") + " · ignorierte LXWP0/NMEA-Pakete: " + xct.nmea);
-    log("XC-Tracer-Test beendet: " + name + (ok ? "" : " (mit Fehler)"), "sys");
+    log("XC Tracer beendet: " + name + (ok ? "" : " (mit Fehler)"), "sys");
     const vorher = diag.packets, spur = xct.spur;
     setTimeout(() => {
-      if (xct.spur !== spur) return;   // inzwischen neuer Test
+      if (xct.spur !== spur) return;   // inzwischen neue Sitzung
       const n = diag.packets - vorher;
-      xctSpur("5 s nach dem Test: " + n + " Pakete vom Gerät" + (n ? " (Daten kommen wieder)" : " (keine Daten! XC Tracer aus- und einschalten)"));
+      xctSpur("5 s danach: " + n + " Pakete vom Gerät" + (n ? " (Daten kommen wieder)" : " (keine Daten! XC Tracer aus- und einschalten)"));
     }, 5000);
   }
+  return { ok, fehler };
+}
+function xctKnoepfe(aktiv) {
+  for (const id of ["btnXctListe", "btnXctName"]) $(id).disabled = aktiv;
+  $("btnXctAbbruch").disabled = !aktiv; $("lbXctStopp").disabled = !aktiv;
+  document.querySelectorAll("#xctDateien button, #lbXctListe button, .xct-knopf").forEach((b) => { b.disabled = aktiv; });
 }
 
-$("btnXctAbbruch").onclick = () => { xct.abbrechen = true; xctStatus("Breche ab …"); };
+$("btnXctAbbruch").onclick = () => { xct.abbrechen = true; xct.statusFn && xct.statusFn("Breche ab …"); };
+$("lbXctStopp").onclick = $("btnXctAbbruch").onclick;
 
-$("btnXctListe").onclick = () => xctSitzung("Dateiliste", async () => {
+$("btnXctListe").onclick = () => xctSitzung("Test: Dateiliste", async () => {
   xctStatus("Lese die Dateiliste …");
   const namen = [];
   xct.sammeln = (p) => { if (p.antwort && p.antwort.schluessel === "lastRecordedIGC" && p.antwort.wert.trim()) namen.push(p.antwort.wert.trim()); };
   await xctSchreiben(XcTracer.textBefehl("lastRecordedIGC"));
-  // länger warten als die Hersteller-App (1 s): so zeigt sich, ob das Gerät nur langsam ist oder gar nicht antwortet
   for (let t = 0; t < 100 && namen.length < 5 && !xct.abbrechen; t++) await xctPause(100);
   xct.sammeln = null;
   xctSpur("Dateiliste (" + namen.length + "): " + namen.join(", "));
   const host = $("xctDateien");
   host.innerHTML = "";
-  if (!namen.length) { xctStatus("Keine Dateinamen erhalten."); return; }
+  if (!namen.length) { xctStatus("Keine Dateinamen erhalten (ohne Token des Herstellers normal). „Per Name laden“ geht trotzdem."); return; }
   for (const n of namen) {
     const z = document.createElement("div");
     z.className = "row"; z.style.marginTop = "6px"; z.style.alignItems = "center";
     const s = document.createElement("span"); s.textContent = n; s.style.flex = "1"; s.style.fontSize = "13px";
     const b = document.createElement("button"); b.className = "secondary"; b.textContent = "Laden";
-    b.onclick = () => xctSitzung("Download " + n, () => xctLaden(n));
+    b.onclick = () => xctSitzung("Test: Download " + n, () => xctLaden(n), { test: true });
     z.append(s, b); host.appendChild(z);
   }
   xctStatus(namen.length + " Dateien auf dem XC Tracer. „Laden“ holt eine davon.");
-});
+}, { test: true });
 
 $("btnXctName").onclick = () => {
   const n = $("xctName").value.trim();
-  if (!/^[\w.\-]{1,64}$/.test(n)) { xctStatus("Bitte einen Dateinamen eingeben, z. B. 2026-12-12-XTR-755E7C179B66-04.IGC"); return; }
-  xctSitzung("Download per Name " + n, () => xctLaden(n));
+  if (!/^[\w.\-]{1,64}$/.test(n)) { xctStatus("Bitte einen Dateinamen eingeben, z. B. 2026-12-12-XTR-1A2B3C4D5E6F-04.IGC"); return; }
+  xctSitzung("Test: Download per Name " + n, () => xctLaden(n), { test: true });
 };
 
-async function xctLaden(name) {
-  xct.empfang = XcTracer.empfang(); xct.datenPakete = 0;
+/* Eine Datei über ihren Namen holen (innerhalb einer Sitzung). → {name, text (Latin-1, Byte für Byte), pruefung} oder
+   null, wenn es die Datei nicht gibt: Abbruch, Status ≠ 0, Grösse 0, anderer Name oder keine Antwort. */
+async function xctHolen(name, startMs) {
+  xct.empfang = null; xct.datenPakete = 0;
+  // verspätete Wiederholungen der vorigen Datei abwarten (das Gerät wiederholt das letzte Paket, bis es bestätigt ist)
+  for (let i = 0; i < 30 && performance.now() - xct.letzt < 400; i++) await xctPause(100);
   const t0 = performance.now();
-  xctStatus("Starte den Download von " + name + " …");
-  const start = await xctFrage(XcTracer.downloadBefehl(name), (p) => p.typ === "start" || p.typ === "abbruch", 10000, "Download-Start");
-  if (start.typ === "abbruch") throw new Error("Der XC Tracer hat den Download abgebrochen (vermutlich fehlt das Token des Herstellers).");
+  const nichtDa = async (grund, abbrechen) => {
+    xctSpur("Nicht vorhanden: " + name + " (" + grund + ")");
+    xct.empfang = null;
+    if (abbrechen) { try { await xctSchreiben(XcTracer.abbruchBefehl()); } catch (e) { /* egal */ } }
+    await xctPause(300);
+    return null;
+  };
+  let start;
+  try { start = await xctFrage(XcTracer.downloadBefehl(name), (p) => p.typ === "start" || p.typ === "abbruch", startMs || 10000, "Download-Start"); }
+  catch (e) { if (e.schreiben) throw new Error("Verbindung zum XC Tracer unterbrochen (" + xctFehler(e) + ")."); return nichtDa(xctFehler(e), true); }
+  if (start.typ === "abbruch") return nichtDa("Abbruch vom Gerät", false);
+  if (start.status !== 0) return nichtDa("Status " + start.status, true);
+  if (!(start.groesse > 0)) return nichtDa("Grösse 0", true);
+  if (start.name && start.name.trim().toUpperCase() !== name.toUpperCase()) return nichtDa("Gerät meldet " + JSON.stringify(start.name), true);
+  xct.empfang = XcTracer.empfang();   // erst jetzt: Datenpakete davor gehören nicht zu dieser Datei
   xct.letzt = performance.now();
   while (!xct.empfang.fertig()) {
     if (xct.abbrechen) { try { await xctSchreiben(XcTracer.abbruchBefehl()); } catch (e) { /* egal */ } throw new Error("Abgebrochen."); }
@@ -5654,7 +5737,7 @@ async function xctLaden(name) {
       try { await xctSchreiben(XcTracer.abbruchBefehl()); } catch (e) { /* egal */ }
       throw new Error("Seit 6 s keine Daten. Empfangen: " + xct.empfang.empfangen() + " Pakete, Lücken bei " + xct.empfang.luecken().slice(0, 20).join(", "));
     }
-    xctStatus("Lade " + name + " … " + xct.empfang.empfangen() + " Pakete");
+    xct.statusFn("Lade " + name + " … " + xct.empfang.empfangen() + " Pakete");
     await xctPause(150);
   }
   while (xct.ackLaeuft) await xctPause(20);
@@ -5662,16 +5745,24 @@ async function xctLaden(name) {
   await xctPause(50);
   const roh = xct.empfang.bytes(), dauer = (performance.now() - t0) / 1000;
   xctSpur("Empfangen: " + xct.empfang.empfangen() + " Pakete (" + xct.empfang.doppelt() + " doppelt) · " + roh.length + " B · angekündigt "
-    + start.groesse + " B · Status " + start.status + " · " + dauer.toFixed(1) + " s · " + xct.acks + " Bestätigungen");
+    + start.groesse + " B · " + dauer.toFixed(1) + " s · " + xct.acks + " Bestätigungen");
+  xct.empfang = null;
   const e = XcTracer.entpackenAuto(roh);
-  if (!e) {
-    xctSpur("Nicht als IGC lesbar. Anfang: " + XcTracer.hex(roh, 64));
-    throw new Error("Daten empfangen, aber nicht als IGC lesbar.");
-  }
-  const p = e.pruefung;
-  xctSpur("Entpackt (Fenster " + e.fensterBits + ", Vorschau " + e.vorschauBits + "): " + e.daten.length + " B · " + JSON.stringify(p));
-  xctZeigen(name, e.text, p);
-  xctStatus("Geladen: " + name + " · " + p.bAnzahl + " Punkte · " + (p.gZeilen ? "signiert (G-Zeile vorhanden)" : "ohne G-Zeile"));
+  if (!e) { xctSpur("Nicht als IGC lesbar. Anfang: " + XcTracer.hex(roh, 64)); throw new Error(name + ": Daten empfangen, aber nicht als IGC lesbar."); }
+  xctSpur("Entpackt (Fenster " + e.fensterBits + ", Vorschau " + e.vorschauBits + "): " + e.daten.length + " B · " + JSON.stringify(e.pruefung));
+  if (e.daten.length !== start.groesse) xctSpur("Achtung: entpackt " + e.daten.length + " B, angekündigt " + start.groesse + " B");
+  await xctPause(200);   // dem Gerät Zeit lassen, bevor die nächste Datei angefragt wird
+  return { name, text: e.text, pruefung: e.pruefung };
+}
+
+// Test unter Debug: eine Datei laden und anzeigen
+async function xctLaden(name) {
+  xctStatus("Starte den Download von " + name + " …");
+  const d = await xctHolen(name, 10000);
+  if (!d) { xctStatus("Datei " + name + " gibt es auf dem XC Tracer nicht (oder keine Antwort)."); return; }
+  xctKennungLernen(d.text);
+  xctZeigen(name, d.text, d.pruefung);
+  xctStatus("Geladen: " + name + " · " + d.pruefung.bAnzahl + " Punkte · " + (d.pruefung.gZeilen ? "signiert (G-Zeile vorhanden)" : "ohne G-Zeile"));
 }
 
 function xctZeigen(name, text, p) {
@@ -5686,10 +5777,302 @@ function xctZeigen(name, text, p) {
   b[0].textContent = name;
   b[1].textContent = p.bAnzahl + " · " + zeit(p.ersteB) + "–" + zeit(p.letzteB);
   b[2].textContent = p.gZeilen ? "G-Zeile vorhanden" : "keine G-Zeile";
-  z.querySelector(".x-lb").onclick = () => { fbImport([new File([text], name, { type: "application/octet-stream" })]); xctSpur("Ins Logbuch übernommen: " + name); };
-  z.querySelector(".x-sp").onclick = () => deliverFile(name, text);
+  z.querySelector(".x-lb").onclick = () => fbKette(async () => {
+    try { const r = await fbSigniertEintragen(name, text, null, true); xctStatus(xctErgebnisText(r)); xctSpur("Ins Logbuch: " + name + " → " + r.art); fbLaden(); }
+    catch (e) { xctStatus("Nicht ins Logbuch: " + xctFehler(e)); }
+  });
+  z.querySelector(".x-sp").onclick = () => deliverFile(name, new Blob([XcTracer.latin1Bytes(text)], { type: "application/octet-stream" }), "application/octet-stream");
   host.prepend(z);
 }
+
+/* =====================================================================
+   SIGNIERTE FLÜGE VOM XC TRACER INS LOGBUCH
+   Der XC Tracer gibt ohne Token des Herstellers keine Dateiliste heraus, schickt aber eine Datei, deren Namen man
+   kennt: Tag (UTC) + Seriennummer + laufende Nummer. Gesucht wird -01, -02 … bis zur ersten Nummer, die es nicht gibt.
+   ===================================================================== */
+const XCT_CACHE_KEY = "flugapp.xct.dateien";   // {Dateiname: {startT, landeT, dauerS, start}} geschlossener (signierter) Dateien
+const XCT_OFFEN_KEY = "flugapp.xct.offen";     // [{id, name, ab (ms), bis (ms), versuche}] Flüge, deren signierte Datei noch fehlt
+const XCT_MAX_NR = 40;
+const XCT_NACH_LANDUNG_MS = 90000;             // so lange nach der Landung warten: der XC Tracer schliesst seine Datei etwa 1 min nach dem Stillstand
+const XCT_AUTO_FENSTER_MS = 15 * 60000;        // so lange nach der Landung automatisch versuchen (danach nur bei offenem Logbuch)
+const XCT_MAX_VERSUCHE = 8;
+
+function xctJson(k, ersatz) { try { const v = JSON.parse(lsGet(k) || "null"); return v === null ? ersatz : v; } catch (e) { return ersatz; } }
+function xctKennungSetzen(k) {
+  k = String(k || "").trim().toUpperCase();
+  if (k && !XcTracer.kennungOk(k)) { showErrorBanner("Seriennummer ungültig: 6 bis 16 Buchstaben oder Ziffern, z. B. 1A2B3C4D5E6F."); k = settings.xctKennung; }
+  settings.xctKennung = k; saveSettings();
+  $("setXctKennung").value = k; $("lbXctKennung").value = k;
+}
+function xctKennungLernen(text) {
+  const k = XCT_OK && XcTracer.kennungAusIgc(text);
+  if (k && k !== settings.xctKennung && !settings.xctKennung) { xctKennungSetzen(k); log("XC Tracer: Seriennummer " + k + " aus der IGC-Datei übernommen", "sys"); }
+}
+// Seriennummer aus den Einstellungen, sonst aus einer XC-Tracer-Datei im Logbuch
+async function xctKennung() {
+  if (settings.xctKennung) return settings.xctKennung;
+  try {
+    for (const f of await fbAlle()) {
+      if (f.quelle !== "igc") continue;
+      const k = XcTracer.kennungAusIgc((await fbIgcText(f.id)).slice(0, 80));
+      if (k) { xctKennungSetzen(k); return k; }
+    }
+  } catch (e) { /* dann von Hand */ }
+  return "";
+}
+
+/* Signierte Datei ins Logbuch. Gibt es denselben Flug schon (App-Aufzeichnung oder unsignierte IGC-Datei), wird er
+   ersetzt: Name, Schirm und bekannter Start bleiben, Quelle wird die signierte Datei (in einem Schritt gespeichert).
+   neuErlaubt: sonst als neuer Flug eintragen. werte0: Auswertung der Datei, falls schon gerechnet.
+   → {art: "ersetzt" | "neu" | "schon" | "kein" | "unsigniert", flug} */
+async function fbSigniertEintragen(name, text, werte0, neuErlaubt) {
+  const r = Flugbuch.punkteAusIgc(text);
+  if (!(XcTracer.igcPruefen(text).gZeilen > 0)) return { art: "unsigniert", flug: null };
+  werte0 = werte0 || Flugbuch.analysiere(r.punkte, { hoeheQuelle: r.hoeheQuelle });
+  xctKennungLernen(text);
+  const alle = await fbAlle();
+  const gleich = alle.filter(f => f.werte && Flugbuch.gleicherFlug(f.werte, werte0));
+  const schon = gleich.find(f => f.signiert);
+  if (schon) return { art: "schon", flug: schon };
+  const alt = gleich.find(f => f.quelle === "aufzeichnung") || gleich[0];
+  if (alt) {
+    const werte = Number.isFinite(alt.startBekannt) ? Flugbuch.analysiere(r.punkte, { hoeheQuelle: r.hoeheQuelle, startT: alt.startBekannt }) : werte0;
+    const flug = Object.assign({}, alt, { quelle: "igc", signiert: true, dateiName: name.slice(0, 120), ersetzt: alt.quelle, werte,
+                                          schirm: alt.schirm || (r.kopf.schirm || "").slice(0, 60), geaendert: Date.now() });
+    await fbPut(flug, text);   // Eintrag und Datei in einer Transaktion: misslingt es, bleibt der alte Eintrag
+    log("Logbuch: „" + flug.name + "“ durch die signierte Datei " + name + " ersetzt", "sys");
+    return { art: "ersetzt", flug };
+  }
+  if (!neuErlaubt) return { art: "kein", flug: null };
+  let id = "i" + Date.now();
+  while (alle.some(f => f.id === id)) id = "i" + (Date.now() + Math.floor(Math.random() * 1e6));
+  const flug = { id, sid: null, quelle: "igc", signiert: true, dateiName: name.slice(0, 120), name: Flugbuch.standardName(werte0, karteSet.wegpunkte),
+                 schirm: (r.kopf.schirm || "").slice(0, 60), erstellt: Date.now(), werte: werte0 };
+  await fbPut(flug, text);
+  log("Logbuch: signierte Datei " + name + " als „" + flug.name + "“ eingetragen", "sys");
+  return { art: "neu", flug };
+}
+function xctErgebnisText(r) {
+  return { ersetzt: "Ersetzt: „" + (r.flug && r.flug.name) + "“ ist jetzt die signierte Datei.", neu: "Neu im Logbuch: „" + (r.flug && r.flug.name) + "“.",
+           schon: "Schon im Logbuch (signiert): „" + (r.flug && r.flug.name) + "“.", kein: "Kein passender Flug im Logbuch.",
+           unsigniert: "Die Datei hat keine Signatur (G-Zeile)." }[r.art] || r.art;
+}
+// Kurzbeschreibung einer Datei: Auswertung, Signatur, offen (noch ohne G-Zeile, der XC Tracer schreibt noch)
+function xctDateiInfo(d) {
+  const info = { name: d.name, text: d.text, signiert: d.pruefung.gZeilen > 0, werte: null, fehler: null };
+  try { const r = Flugbuch.punkteAusIgc(d.text); info.werte = Flugbuch.analysiere(r.punkte, { hoeheQuelle: r.hoeheQuelle }); }
+  catch (e) { info.fehler = fbText(e); }
+  const istFlug = info.werte && info.werte.startErkannt && info.werte.dauerS >= FB_UEBERNAHME_MIN_S;
+  info.istFlug = !!istFlug;
+  return info;
+}
+function xctCacheMerken(info) {
+  if (!info.signiert || !info.werte) return;
+  const c = xctJson(XCT_CACHE_KEY, {}), w = info.werte;
+  c[info.name] = { startT: w.startT, landeT: w.landeT, dauerS: w.dauerS, start: { lat: w.start.lat, lon: w.start.lon } };
+  const namen = Object.keys(c);
+  for (const n of namen.slice(0, Math.max(0, namen.length - 300))) delete c[n];
+  lsSet(XCT_CACHE_KEY, JSON.stringify(c));
+}
+
+/* Alle Dateien eines Tages der Reihe nach holen (innerhalb einer Sitzung). proDatei(info) → false beendet die Suche.
+   ueberspringen(name) → true: bekannte Datei nicht laden (nur weiterzählen). */
+async function xctTagDurchgehen(datum, kennung, proDatei, ueberspringen) {
+  let gefunden = 0;
+  for (let nr = 1; nr <= XCT_MAX_NR && !xct.abbrechen; nr++) {
+    const name = XcTracer.dateiName(datum, kennung, nr);
+    if (ueberspringen && ueberspringen(name)) { xctSpur("Bekannt, nicht geladen: " + name); continue; }
+    xct.statusFn("Frage " + name + " an …");
+    const d = await xctHolen(name, 5000);
+    if (!d) break;
+    gefunden++;
+    const info = xctDateiInfo(d);
+    xctCacheMerken(info);
+    if ((await proDatei(info)) === false) break;
+    await fbPause();
+  }
+  if (xct.abbrechen) throw new Error("Abgebrochen.");
+  return gefunden;
+}
+
+/* ---------- Tag wählen: alle Flüge dieses Tages ins Logbuch ---------- */
+const lbx = { liste: [] };
+function lbXctStatus(t) { $("lbXctStatus").textContent = t; }
+$("lbXctKnopf").onclick = () => {
+  const zu = $("lbXct").style.display === "none";
+  if (zu && fb.ansicht !== "fluege") $("lbSeg").querySelector('[data-lb="fluege"]').click();
+  $("lbXct").style.display = zu ? "" : "none";
+  $("lbXctKnopf").setAttribute("aria-expanded", String(zu));
+  if (zu) {
+    if (!$("lbXctTag").value) { const d = new Date(), p = (n) => String(n).padStart(2, "0"); $("lbXctTag").value = d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()); }
+    $("lbXctKennung").value = settings.xctKennung;
+    if (!settings.xctKennung) xctKennung().then((k) => { if (k) $("lbXctKennung").value = k; });
+    xctOffenZeigen();
+  }
+};
+$("lbXctKennung").addEventListener("change", () => xctKennungSetzen($("lbXctKennung").value));
+$("lbXctLos").onclick = async () => {
+  if (!XCT_OK || !FB_OK) { lbXctStatus("Nicht verfügbar (Skripte nicht geladen)."); return; }
+  const datum = $("lbXctTag").value;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(datum)) { lbXctStatus("Bitte einen Tag wählen."); return; }
+  if ($("lbXctKennung").value.trim() !== settings.xctKennung) xctKennungSetzen($("lbXctKennung").value);
+  const kennung = settings.xctKennung || await xctKennung();
+  if (!kennung) { lbXctStatus("Bitte die Seriennummer eintragen: der Teil nach „XTR-“ im Dateinamen, z. B. 1A2B3C4D5E6F."); return; }
+  lbx.liste = []; lbXctListeZeichnen();
+  const zaehler = { neu: 0, ersetzt: 0, schon: 0, uebersprungen: 0 };
+  const r = await xctSitzung("Flüge vom " + datum + " laden", async () => {
+    const n = await xctTagDurchgehen(datum, kennung, async (info) => {
+      let ergebnis = null;
+      if (info.signiert && info.istFlug) {
+        ergebnis = await fbKette(() => fbSigniertEintragen(info.name, info.text, info.werte, true));
+        zaehler[ergebnis.art] = (zaehler[ergebnis.art] || 0) + 1;
+      } else zaehler.uebersprungen++;
+      lbx.liste.push({ info, ergebnis });
+      lbXctListeZeichnen();
+    });
+    lbx.gefunden = n;
+  }, { status: lbXctStatus });
+  fbLaden();
+  if (!r.ok) return;
+  const teile = [];
+  if (!lbx.gefunden) teile.push("Keine Datei vom " + datum + " auf dem XC Tracer (gesucht: " + XcTracer.dateiName(datum, kennung, 1) + ")");
+  else teile.push(lbx.gefunden + (lbx.gefunden === 1 ? " Datei" : " Dateien") + " vom " + datum);
+  if (zaehler.neu) teile.push(zaehler.neu + " neu im Logbuch");
+  if (zaehler.ersetzt) teile.push(zaehler.ersetzt + " App-Aufzeichnung" + (zaehler.ersetzt === 1 ? "" : "en") + " durch die signierte Datei ersetzt");
+  if (zaehler.schon) teile.push(zaehler.schon + " schon drin");
+  if (zaehler.uebersprungen) teile.push(zaehler.uebersprungen + " ohne erkannten Flug (unten von Hand übernehmen)");
+  lbXctStatus(teile.join(" · ") + ".");
+  xctOffenAufraeumen();
+};
+function lbXctListeZeichnen() {
+  const host = $("lbXctListe");
+  host.innerHTML = "";
+  for (const [k, x] of lbx.liste.entries()) {
+    const i = x.info, w = i.werte, z = document.createElement("div");
+    z.className = "lbxzeile";
+    const nr = (i.name.match(/-(\d+)\.IGC$/i) || [])[1] || "";
+    const zeit = w ? fbZeit(w.startT) + "–" + fbZeit(w.landeT) + " · " + fbDauer(w.dauerS) : "nicht auswertbar";
+    const stand = x.ergebnis ? xctErgebnisText(x.ergebnis)
+      : !i.signiert ? "ohne Signatur (Datei noch offen?)"
+      : i.fehler ? i.fehler : "kein Flug erkannt (Start nicht erkannt oder unter 3 min)";
+    z.innerHTML = `<div class="l"><b></b><span></span></div>`;
+    z.querySelector("b").textContent = "Nr. " + nr + " · " + zeit;
+    z.querySelector("span").textContent = stand;
+    if (!x.ergebnis && i.signiert && w) {
+      const b = document.createElement("button"); b.type = "button"; b.className = "secondary"; b.textContent = "Übernehmen";
+      b.onclick = async () => {
+        b.disabled = true;
+        try { x.ergebnis = await fbKette(() => fbSigniertEintragen(i.name, i.text, w, true)); }
+        catch (e) { x.ergebnis = { art: "Fehler: " + fbText(e) }; }
+        lbXctListeZeichnen(); fbLaden();
+      };
+      z.appendChild(b);
+    }
+    host.appendChild(z);
+  }
+}
+
+/* ---------- Nach der Landung: signierte Datei automatisch holen ----------
+   Nur wenn der XC Tracer verbunden ist, die App nicht aufzeichnet und man steht (oder das Logbuch offen ist);
+   in den ersten 15 min nach der Landung automatisch, danach nur noch bei offenem Logbuch. */
+function xctOffenListe() { const l = xctJson(XCT_OFFEN_KEY, []); return Array.isArray(l) ? l : []; }
+function xctOffenSpeichern(l) { lsSet(XCT_OFFEN_KEY, JSON.stringify(l.slice(-20))); xctOffenZeigen(); }
+function xctOffenDazu(flug) {
+  if (!XCT_OK) return;
+  const l = xctOffenListe().filter(x => x.id !== flug.id), jetzt = Date.now();
+  l.push({ id: flug.id, name: flug.name, ab: jetzt + XCT_NACH_LANDUNG_MS, bis: jetzt + XCT_AUTO_FENSTER_MS, versuche: 0 });
+  xctOffenSpeichern(l);
+}
+function xctOffenAufraeumen() {
+  fbAlle().then((alle) => {
+    const l = xctOffenListe().filter(x => { const f = alle.find(g => g.id === x.id); return f && !f.signiert && Date.now() - x.bis < 3 * 86400e3; });
+    xctOffenSpeichern(l);
+  }).catch(() => {});
+}
+function xctOffenZeigen() {
+  const l = xctOffenListe(), el = $("lbXctStatus");
+  if (!el || xct.aktiv) return;
+  if (l.length && !el.textContent) el.textContent = "Wartet auf die signierte Datei: " + l.map(x => "„" + x.name + "“").join(", ") + ". Wird geholt, sobald der XC Tracer verbunden ist.";
+}
+/* Wurde eine Sitzung unterbrochen (Verbindung weg, App gewechselt), bevor configurationMode 0 ankam, schickt der
+   XC Tracer womöglich keine Vario-Daten. Darum beim nächsten Verbinden zuerst nachholen. */
+const XCT_KONFIG_KEY = "flugapp.xct.konfig";
+async function xctKonfigNachholen() {
+  if (!XCT_OK || lsGet(XCT_KONFIG_KEY) !== "1" || xct.aktiv || connState !== "connected" || document.hidden || !xctChar()) return;
+  Object.assign(xct, { aktiv: true, abbrechen: false, textPuffer: null, empfang: null, sammeln: null, schreibArt: null, statusFn: () => {} });
+  let ok = null;
+  try { for (let i = 0; i < 3 && ok === null; i++) { ok = await xctParameter("configurationMode", "0"); if (ok === null) await xctPause(300); } }
+  finally { xct.aktiv = false; lineBuffers.clear(); }
+  if (ok !== null) { lsSet(XCT_KONFIG_KEY, "0"); log("XC Tracer: Konfigurationsmodus nach Unterbruch ausgeschaltet", "sys"); }
+  else showErrorBanner("XC Tracer antwortet nicht. Kommen keine Vario-Daten: XC Tracer aus- und einschalten.");
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(xctKonfigNachholen, 1500); });
+setInterval(xctKonfigNachholen, 5000);
+
+const xctStillstand = () => { const r = cur.rmc; return !!r && r.valid && r.speedKn !== null && r.speedKn < 3 && freshOf("rmc", performance.now()); };
+async function xctOffenPruefen(manuell) {
+  if (!XCT_OK || !FB_OK || xct.aktiv || xct.offenLaeuft) return;
+  const liste = xctOffenListe();
+  if (!liste.length || connState !== "connected" || rec.active || document.hidden || !xctChar() || lsGet(XCT_KONFIG_KEY) === "1") return;
+  const jetzt = Date.now(), lbOffen = activeTab === "logbuch";
+  const e = liste.find(x => x.ab <= jetzt && (manuell || lbOffen || jetzt <= x.bis));
+  if (!e || (!manuell && !lbOffen && !xctStillstand())) return;
+  xct.offenLaeuft = true;
+  let fertig = false, zaehlen = true;
+  try {
+    const flug = (await fbAlle()).find(f => f.id === e.id);
+    if (!flug || flug.signiert) { fertig = true; return; }
+    const kennung = await xctKennung();
+    if (!kennung) {
+      zaehlen = false;
+      if (!xctOhneKennungGemeldet) {
+        xctOhneKennungGemeldet = true;
+        const t = "Für die signierte Datei vom XC Tracer fehlt die Seriennummer: Logbuch → XC Tracer (oder Einstellungen) eintragen.";
+        showErrorBanner(t, true); fbMelden(t, true); log("XC Tracer: " + t, "sys");
+      }
+      return;
+    }
+    const cache = xctJson(XCT_CACHE_KEY, {});
+    const datum = XcTracer.datumUtc(flug.werte.startT);
+    let ersetzt = null;
+    showErrorBanner("XC Tracer: signierte Datei für „" + flug.name + "“ wird gesucht … (kurz keine Vario-Daten)", true);
+    const r = await xctSitzung("Signierte Datei für „" + flug.name + "“ suchen", async () => {
+      await xctTagDurchgehen(datum, kennung, async (info) => {
+        if (!info.signiert) return true;   // noch offen (der XC Tracer schreibt noch): später nochmals
+        if (info.werte && Flugbuch.gleicherFlug(info.werte, flug.werte)) {
+          ersetzt = await fbKette(() => fbSigniertEintragen(info.name, info.text, info.werte, false));
+          return false;
+        }
+        return true;
+      }, (name) => cache[name] && !Flugbuch.gleicherFlug(cache[name], flug.werte));
+    }, { status: (t) => { if (activeTab === "logbuch") lbXctStatus(t); } });
+    if (!r.ok) return;
+    if (ersetzt && (ersetzt.art === "ersetzt" || ersetzt.art === "schon")) {
+      fertig = true;
+      const t = "Signierte Datei vom XC Tracer übernommen: „" + flug.name + "“.";
+      showErrorBanner(t, true); fbMelden(t); fbLaden();
+      return;
+    }
+  } catch (x) { log("XC Tracer: " + errText(x), "err"); }
+  finally {
+    xct.offenLaeuft = false;
+    const l = xctOffenListe(), i = l.findIndex(x => x.id === e.id);
+    if (i >= 0 && (fertig || zaehlen)) {
+      if (fertig) l.splice(i, 1);
+      else {
+        l[i].versuche = (l[i].versuche || 0) + 1; l[i].ab = Date.now() + 60000;
+        if (l[i].versuche >= XCT_MAX_VERSUCHE) {
+          log("XC Tracer: keine passende signierte Datei für „" + l[i].name + "“ gefunden", "sys");
+          fbMelden("Keine signierte Datei für „" + l[i].name + "“ auf dem XC Tracer gefunden. Unter „XC Tracer“ kann der Tag von Hand geladen werden.");
+          l.splice(i, 1);
+        }
+      }
+      xctOffenSpeichern(l);
+    }
+  }
+}
+let xctOhneKennungGemeldet = false;
+setInterval(() => xctOffenPruefen(false), 15000);
 </script>
 </body>
 </html>

@@ -270,6 +270,17 @@
     return !!a && !!b && Math.abs(a.startT - b.startT) <= DUPLIKAT_S && distanz(a.start, b.start) <= DUPLIKAT_M;
   }
 
+  /* Derselbe Flug aus zwei Geräten (App-Aufzeichnung und Datei des Varios)? Die Starterkennung kann je nach Gerät
+     mehr als 2 min auseinanderliegen, darum zählt auch eine Überlappung von mindestens der Hälfte des kürzeren Flugs. */
+  function gleicherFlug(a, b) {
+    if (!a || !b) return false;
+    if (istDuplikat(a, b)) return true;
+    if (![a.startT, a.landeT, b.startT, b.landeT].every(zahl)) return false;
+    const ueber = Math.min(a.landeT, b.landeT) - Math.max(a.startT, b.startT);
+    const kurz = Math.min(a.landeT - a.startT, b.landeT - b.startT);
+    return ueber >= 60 && ueber >= kurz * 0.5;
+  }
+
   /* ---------- Statistik ----------
      fluege: [{id, name, werte}] → {gesamt, saisons: [{jahr, …}] (neueste zuerst)} */
   function summe(fluege) {
@@ -390,7 +401,7 @@
     return { werte, fehler };
   }
 
-  return { ANALYSE_VERSION, THERMIK_MIN_M, punkteAusApp, punkteAusIgc, analysiere, standardName, saisonVon, istDuplikat,
+  return { ANALYSE_VERSION, THERMIK_MIN_M, punkteAusApp, punkteAusIgc, analysiere, standardName, saisonVon, istDuplikat, gleicherFlug,
            statistik, glaetten, kumuliert, distanz, indexAb,
            SICHERUNG_FORMAT, sicherungsName, sicherungVerzeichnis, sicherungLesen, aufzeichnungLesen,
            EINSTELLUNGEN_DATEI, EINSTELLUNGEN_SCHLUESSEL, einstellungenVerzeichnis, einstellungenLesen };

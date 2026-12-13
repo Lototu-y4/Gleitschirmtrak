@@ -167,6 +167,6 @@ test("Sicherung: alle Einstellungs-Schlüssel der App sind erfasst", () => {
   const benutzt = new Set([...html.matchAll(/["']((?:flugapp|bletest)\.[a-zA-Z0-9.]+)["']/g)].map((m) => m[1]));
   // Zustand, der nicht mitkommen soll
   const ohne = ["flugapp.tab", "flugapp.logbuch.v1", "flugapp.logbuch.sicherung", "flugapp.einstellungenGeladen",
-                "flugapp.diag.aufzeichnungen"];
+                "flugapp.diag.aufzeichnungen", "flugapp.xct.dateien", "flugapp.xct.offen", "flugapp.xct.konfig"];
   assert.deepEqual([...benutzt].filter((k) => !ohne.includes(k)).sort(), [...Flugbuch.EINSTELLUNGEN_SCHLUESSEL].sort());
 });
