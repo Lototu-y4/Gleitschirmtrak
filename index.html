@@ -740,6 +740,11 @@
       <button class="secondary" id="btnXctListe">Dateiliste lesen</button>
       <button class="secondary" id="btnXctAbbruch" disabled>Abbrechen</button>
     </div>
+    <div class="hint" style="margin-top:8px">Oder eine Datei direkt über ihren Namen anfragen (so, wie er auf dem XC Tracer steht):</div>
+    <div class="row" style="margin-top:4px">
+      <input type="text" id="xctName" placeholder="2026-12-12-XTR-755E7C179B66-04.IGC" autocapitalize="off" autocorrect="off" spellcheck="false" style="flex:1; min-width:0">
+      <button class="secondary" id="btnXctName">Per Name laden</button>
+    </div>
     <div class="hint" id="xctStatus" style="margin-top:6px"></div>
     <div id="xctDateien"></div>
 
@@ -1874,7 +1879,7 @@ function handleLine(line, key) {
 /* =====================================================================
    FLUG-ANZEIGE
    ===================================================================== */
-const APP_VERSION = "2026-12-12.2";
+const APP_VERSION = "2026-12-13.1";
 const STALE_MS = 2000;          // ohne neue Daten länger als das → „keine Daten“
 const HOLD_MS = 2000;           // ein Messwert gilt höchstens so lange (Lücken zählen nicht)
 const MIN_COVERAGE = 0.9;       // Fenster gilt als gefüllt ab 90 % Abdeckung
@@ -5523,7 +5528,7 @@ async function xctFrage(bytes, passt, ms, was) {
   const w = new Promise((resolve, reject) => {
     xct.warte = { passt, resolve, timer: setTimeout(() => {
       if (xct.warte && xct.warte.resolve === resolve) xct.warte = null;
-      reject(new Error("keine Antwort nach " + ms + " ms (" + was + ")"));
+      reject(new Error("Keine Antwort nach " + ms + " ms (" + was + ")."));
     }, ms) };
   });
   w.catch(() => {});
@@ -5561,7 +5566,7 @@ async function xctSitzung(name, arbeit) {
   const ch = xctChar();
   if (!ch) { xctStatus("Characteristic FFE1 nicht gefunden. Ist ein XC Tracer verbunden?"); return; }
   Object.assign(xct, { aktiv: true, abbrechen: false, spur: [], textPuffer: null, nmea: 0, datenPakete: 0, acks: 0, info: {}, schreibArt: null, empfang: null, sammeln: null });
-  $("btnXctListe").disabled = true; $("btnXctAbbruch").disabled = false;
+  $("btnXctListe").disabled = true; $("btnXctName").disabled = true; $("btnXctAbbruch").disabled = false;
   document.querySelectorAll("#xctDateien button").forEach((b) => { b.disabled = true; });
   log("XC-Tracer-Test gestartet: " + name, "sys");
   xctSpur("Test: " + name + " · App " + APP_VERSION + " · " + navigator.userAgent);
@@ -5592,7 +5597,7 @@ async function xctSitzung(name, arbeit) {
       if (zurueck === null) xctSpur("configurationMode = 0 ohne Antwort. Falls keine Fluginstrumente-Daten kommen: XC Tracer aus- und einschalten.");
     }
     xct.aktiv = false; lineBuffers.clear();
-    $("btnXctListe").disabled = false; $("btnXctAbbruch").disabled = true;
+    $("btnXctListe").disabled = false; $("btnXctName").disabled = false; $("btnXctAbbruch").disabled = true;
     document.querySelectorAll("#xctDateien button").forEach((b) => { b.disabled = false; });
     xctSpur("Ende · " + (ok ? "ok" : "mit Fehler") + " · ignorierte LXWP0/NMEA-Pakete: " + xct.nmea);
     log("XC-Tracer-Test beendet: " + name + (ok ? "" : " (mit Fehler)"), "sys");
@@ -5612,7 +5617,8 @@ $("btnXctListe").onclick = () => xctSitzung("Dateiliste", async () => {
   const namen = [];
   xct.sammeln = (p) => { if (p.antwort && p.antwort.schluessel === "lastRecordedIGC" && p.antwort.wert.trim()) namen.push(p.antwort.wert.trim()); };
   await xctSchreiben(XcTracer.textBefehl("lastRecordedIGC"));
-  for (let t = 0; t < 30 && namen.length < 5 && !xct.abbrechen; t++) await xctPause(100);
+  // länger warten als die Hersteller-App (1 s): so zeigt sich, ob das Gerät nur langsam ist oder gar nicht antwortet
+  for (let t = 0; t < 100 && namen.length < 5 && !xct.abbrechen; t++) await xctPause(100);
   xct.sammeln = null;
   xctSpur("Dateiliste (" + namen.length + "): " + namen.join(", "));
   const host = $("xctDateien");
@@ -5629,11 +5635,17 @@ $("btnXctListe").onclick = () => xctSitzung("Dateiliste", async () => {
   xctStatus(namen.length + " Dateien auf dem XC Tracer. „Laden“ holt eine davon.");
 });
 
+$("btnXctName").onclick = () => {
+  const n = $("xctName").value.trim();
+  if (!/^[\w.\-]{1,64}$/.test(n)) { xctStatus("Bitte einen Dateinamen eingeben, z. B. 2026-12-12-XTR-755E7C179B66-04.IGC"); return; }
+  xctSitzung("Download per Name " + n, () => xctLaden(n));
+};
+
 async function xctLaden(name) {
   xct.empfang = XcTracer.empfang(); xct.datenPakete = 0;
   const t0 = performance.now();
   xctStatus("Starte den Download von " + name + " …");
-  const start = await xctFrage(XcTracer.downloadBefehl(name), (p) => p.typ === "start" || p.typ === "abbruch", 5000, "Download-Start");
+  const start = await xctFrage(XcTracer.downloadBefehl(name), (p) => p.typ === "start" || p.typ === "abbruch", 10000, "Download-Start");
   if (start.typ === "abbruch") throw new Error("Der XC Tracer hat den Download abgebrochen (vermutlich fehlt das Token des Herstellers).");
   xct.letzt = performance.now();
   while (!xct.empfang.fertig()) {

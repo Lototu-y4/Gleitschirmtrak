@@ -204,9 +204,9 @@
     "semantic_hash": "13e16ca2b8c2f3fad1663cf5266973c0"
   },
   "sw.js": {
-    "mtime": 1797113416.2993875,
-    "seen": 1797113667.0545433,
-    "ast_hash": "e7a02fdcb2df14a1dc257138fe11989c",
+    "mtime": 1797151460.3425229,
+    "seen": 1797151563.5313253,
+    "ast_hash": "5b567ffa342650d5a905a58e64f202eb",
     "semantic_hash": ""
   },
   "terrain/index.json": {
@@ -366,9 +366,9 @@
     "semantic_hash": "8673d7070baf6c8faee9e58d9703217f"
   },
   "index.html": {
-    "mtime": 1797113613.9523556,
-    "seen": 1797113667.0545433,
-    "ast_hash": "c8d70cb9fa4dfe82da2a6a8124e6ec44",
+    "mtime": 1797151540.6690536,
+    "seen": 1797151563.5313253,
+    "ast_hash": "08c906394d9e542fac98c2bd843cc4a7",
     "semantic_hash": ""
   },
   "startbild.webp": {
