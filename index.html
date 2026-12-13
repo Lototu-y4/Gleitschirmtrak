@@ -714,6 +714,7 @@
           <button type="button" class="secondary" id="lbXctStopp" disabled>Abbrechen</button></div>
         <div class="lbhinweis" id="lbXctStatus"></div>
         <div id="lbXctListe"></div>
+        <div class="row" style="margin-top:10px"><button type="button" class="secondary" id="lbXctFertig">Fertig</button></div>
       </div>
       <div id="lbMeldung"></div>
       <div id="lbSichBanner"></div>
@@ -1914,7 +1915,7 @@ function handleLine(line, key) {
 /* =====================================================================
    FLUG-ANZEIGE
    ===================================================================== */
-const APP_VERSION = "2026-12-13.2";
+const APP_VERSION = "2026-12-13.3";
 const STALE_MS = 2000;          // ohne neue Daten länger als das → „keine Daten“
 const HOLD_MS = 2000;           // ein Messwert gilt höchstens so lange (Lücken zählen nicht)
 const MIN_COVERAGE = 0.9;       // Fenster gilt als gefüllt ab 90 % Abdeckung
@@ -5911,6 +5912,12 @@ $("lbXctKnopf").onclick = () => {
   }
 };
 $("lbXctKennung").addEventListener("change", () => xctKennungSetzen($("lbXctKennung").value));
+// Fenster schliessen (läuft noch ein Laden, geht es im Hintergrund weiter; „Abbrechen“ stoppt es)
+$("lbXctFertig").onclick = () => {
+  $("lbXct").style.display = "none"; $("lbXctKnopf").setAttribute("aria-expanded", "false");
+  if (!xct.aktiv) { lbx.liste = []; lbXctListeZeichnen(); lbXctStatus(""); }
+  const kopf = document.querySelector("#lb-root .sbody"); if (kopf) kopf.scrollTop = 0;
+};
 $("lbXctLos").onclick = async () => {
   if (!XCT_OK || !FB_OK) { lbXctStatus("Nicht verfügbar (Skripte nicht geladen)."); return; }
   const datum = $("lbXctTag").value;
